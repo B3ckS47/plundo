@@ -3905,11 +3905,13 @@ html.pcnav .toast{top:calc(var(--sat) + 100px)}
    Er beginnt und endet vollständig außerhalb der Karte, so sieht man weder Anfang noch Wiederholung.
    Berührung oder Maus (--gi, gesetzt von glanzAim() in cards.js) macht ihn heller und zeigt den Sonnenreflex. */
 @keyframes tcGlide{0%{background-position:18% 18%}62%,100%{background-position:112% 112%}}
-@keyframes tcGlideX{0%{background-position:-12% 0}62%,100%{background-position:92% 0}}
+@keyframes tcGlideX{0%{background-position:118% 0}65%,100%{background-position:-26% 0}}
 .tc.v-foil .tc-art::after,.tc.v-full .tc-f::after{background:linear-gradient(115deg,transparent 41%,#ff6fc0 44%,#ffe680 46.5%,#6dffc4 49%,#6fc8ff 51.5%,#c48aff 54%,transparent 57%);background-size:400% 400%;background-repeat:no-repeat;animation:tcGlide 7s linear infinite;opacity:calc(.42 + var(--gi,0) * .25)}
-.tc.v-alt .tc-f::after{background-size:300% 100%;background-repeat:no-repeat;animation:tcGlideX 5.5s linear infinite;opacity:calc(.75 + var(--gi,0) * .2)}
+/* Legendär: eigener Farbverlauf (Lila, Pink, Gold). Start 118 % und Ende −26 % liegen für das Kartenformat 63:88 ganz außerhalb, so ist kein Rest zu sehen */
+.tc.v-alt .tc-f::after{mix-blend-mode:screen;background:linear-gradient(115deg,transparent 0 34%,rgba(123,47,247,.55) 41%,rgba(255,79,176,.7) 47%,rgba(255,210,63,.75) 53%,transparent 61% 100%);background-size:300% 100%;background-repeat:no-repeat;animation:tcGlideX 6.5s linear infinite;opacity:calc(.75 + var(--gi,0) * .2)}
 /* Glitzerpunkte: nur noch bei Legendär (funkeln wie bisher), bei Glitzer und Vollbild gar nicht */
 .tc.v-foil .tc-art .tc-spk,.tc.v-full .tc-spk-all{display:none}
+.tc.v-alt .tc-spk-all{display:block}
 /* Sonnenreflex beim Berühren */
 .tc-glare{display:none}
 .tc.v-foil .tc-glare,.tc.v-full .tc-glare,.tc.v-alt .tc-glare{display:block;position:absolute;inset:0;z-index:22;pointer-events:none;border-radius:inherit;mix-blend-mode:overlay;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.9),rgba(255,255,255,.2) 25%,transparent 50%);opacity:calc(var(--gi,0) * .75)}
