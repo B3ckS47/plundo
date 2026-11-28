@@ -3537,6 +3537,9 @@ html.pcnav #scr-profile #pf-frames{grid-template-columns:repeat(5,minmax(0,1fr))
 .tc-art{position:relative;z-index:0;isolation:isolate;overflow:hidden;background:#3b2a1c;width:100%;flex:none;height:53%;border-radius:0 0 50% 50% / 0 0 14% 14%;border-bottom:1cqw solid #c9a24a;box-shadow:0 1cqw 0 var(--kc)}
 .tc-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
 .tc-art img.tc-noart{object-fit:contain;padding:12cqw;background:color-mix(in srgb,var(--kc) 25%,#3b2a1c)}
+/* Startseiten-Kacheln nutzen auch die Klasse tc-art: dort füllt das Bild die ganze Kachel (nicht die Kartenbild-Form der großen Karte) */
+.t-card .tc-art{position:absolute;inset:0;height:auto;width:auto;border:0;border-radius:0;box-shadow:none;background:none;isolation:auto;z-index:auto}
+.t-card .tc-free img{object-position:50% 60%}.t-card .tc-online img{object-position:50% 40%}
 .tc-coin{position:absolute;top:2.4cqw;border-radius:50%;display:grid;place-items:center;align-content:center;z-index:3}
 .tc-lv{left:2.4cqw;width:16cqw;height:16cqw;gap:1.1cqw;color:#fff3df;text-shadow:0 .3cqw 0 rgba(0,0,0,.4);
   background:radial-gradient(circle at 38% 32%,color-mix(in srgb,var(--kc) 55%,#fff),var(--kc) 55%,color-mix(in srgb,var(--kc) 55%,#000));box-shadow:0 0 0 .7cqw #c9a24a,0 0 0 1.4cqw #3b2410,0 1.2cqw 1.6cqw rgba(0,0,0,.45)}
