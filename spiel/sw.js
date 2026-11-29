@@ -1,11 +1,11 @@
 /* Service Worker: macht die App offline spielbar. Wird von build_mobile.py erzeugt. */
-const CACHE = 'loota-c50a756a02';
+const CACHE = 'loota-9e0b8a5992';
 // Pfad -> Prüfsumme. CORE wird beim Installieren geladen, LATER erst bei Bedarf bzw. im Hintergrund.
 const CORE = {
-"./": "94946efaed",
-"index.html": "94946efaed",
+"./": "33c62487fe",
+"index.html": "33c62487fe",
 "manifest.webmanifest": "250d872d85",
-"css/app.css": "2668e69060",
+"css/app.css": "60bc1fc342",
 "css/legal.css": "d5870f2b37",
 "js/audio.js": "662fc9c49f",
 "js/billing.js": "7d3d7500fd",

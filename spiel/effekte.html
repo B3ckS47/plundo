@@ -19,7 +19,8 @@
   .tp-board{position:relative;z-index:1;flex:1;min-height:0;border-radius:18px;background:url(art/brett-urwald.webp) center/cover;box-shadow:inset 0 0 0 3px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:16px}
   .tp-board img{width:30%;max-width:130px;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:3px solid #9e2a22;box-shadow:0 6px 12px rgba(0,0,0,.5)}
   /* Breite Fenster: wie am PC über die ganze Breite */
-  #app.tp-wide{max-width:none}
+  #app.tp-wide{max-width:none;background:url(art/brett-urwald.webp) center/cover}
+  #app.tp-wide .tp-board{background:none;box-shadow:none}
   #app.tp-wide .tp-board{width:min(980px,100%);align-self:center}
   #app.tp-wide .tp-head{width:min(980px,100%);align-self:center;box-sizing:border-box}
   .tp-note{position:relative;z-index:1;font:600 13px/1.35 var(--body);color:#fbe7b0;text-align:center;text-shadow:0 1px 2px #000}

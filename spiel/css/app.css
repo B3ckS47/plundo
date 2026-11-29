@@ -1071,8 +1071,8 @@ input[type=range]{accent-color:#ff8a1f}
 /* Ilse taucht ab: dunkleres, tieferes Wasser als am Strand; Vorwarnung: das Wasser schwappt schon ein Stück herein */
 #app.tbl-urwald .tide i{filter:brightness(.72) saturate(1.1)}
 #app.tbl-urwald.awarn .tide i{transform:translateY(78%)}
-/* Vulkanausbruch: Asche legt sich über das Spielfeld, Glut steigt auf; Vorwarnung: leichter Rauch */
-.ash{position:absolute;inset:0;pointer-events:none;display:none;overflow:hidden;z-index:30}
+/* Vulkanausbruch: Ascheschleier und Glut auf derselben Ebene wie das Wasser (hinter Karten und Infos), über der Aschewolke; Vorwarnung: leichter Rauch */
+.ash{position:absolute;inset:0;pointer-events:none;display:none;overflow:hidden}
 #app.tbl-urwald .ash{display:block}
 .ash::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease;
   background:radial-gradient(ellipse 130% 65% at 50% -10%,rgba(110,100,94,.85),rgba(90,80,74,0) 72%),linear-gradient(rgba(120,110,104,.5),rgba(80,70,64,.32) 55%,rgba(170,64,20,.42))}
@@ -2629,6 +2629,13 @@ html.pcg-on .bc.k-wander{--kc:var(--k-wander)}html.pcg-on .bc.k-amulet{--kc:var(
 .gtide{display:none!important}
 #app.pcg.tbl-strand .gtide{display:block!important;grid-area:table;position:relative;inset:auto;z-index:2;border-radius:20px;pointer-events:none}
 #app.pcg>.tide{display:none!important}
+/* Urwald am PC: Wasser, Aschewolke und Glut ebenfalls im Spielfeld, hinter Karten und Infos; Glut über der Wolke */
+.gashbg,.gash{display:none!important}
+#app.pcg.tbl-urwald .gtide,#app.pcg.tbl-urwald .gashbg,#app.pcg.tbl-urwald .gash{display:block!important;grid-area:table;position:relative;inset:auto;z-index:1;border-radius:20px;pointer-events:none;overflow:hidden}
+/* Das Brett liegt dafür unter den Effekten, der Tisch selbst ist durchsichtig und liegt mit Karten und Infos darüber */
+#app.pcg.tbl-urwald .gtide{background:url(../art/brett-urwald.webp) center/cover}
+#app.pcg.tbl-urwald .table{background:none!important;z-index:2}
+#app.pcg>.ashbg,#app.pcg>.ash{display:none!important}
 .gp-tide{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;margin:0 0 8px;padding:7px 10px;border-radius:10px;background:rgba(243,200,115,.12);font:700 15px var(--display);color:#fbefd6}
 .gp-tide.flut{background:rgba(44,158,172,.35);box-shadow:inset 0 0 0 1px rgba(110,206,210,.6)}
 .gp-tide.ab{background:rgba(31,95,120,.4);box-shadow:inset 0 0 0 1px rgba(110,190,210,.6)}.gp-tide.vulkan{background:rgba(168,54,26,.4);box-shadow:inset 0 0 0 1px rgba(255,170,90,.6)}
