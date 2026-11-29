@@ -3555,7 +3555,7 @@ html.pcnav #scr-profile #pf-frames{grid-template-columns:repeat(5,minmax(0,1fr))
 .tc-lv small{font:800 2.2cqw/1 var(--body);letter-spacing:.1em;text-transform:uppercase}
 .tc-sym{right:2.4cqw;width:16cqw;height:16cqw;box-shadow:0 1cqw 1.6cqw rgba(0,0,0,.5)}
 .tc-sym img{display:block;width:100%;height:100%}
-.tc-rib{position:relative;z-index:3;margin-top:-7cqw;padding:2.2cqw 9cqw 1.6cqw;max-width:96%;font:700 var(--nf,7cqw)/1 var(--display);color:#fff3df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 .4cqw 0 rgba(0,0,0,.45);
+.tc-rib{position:relative;z-index:3;margin-top:-7cqw;box-sizing:border-box;width:84%;text-align:center;padding:2.2cqw 7cqw 1.6cqw;font:700 var(--nf,7cqw)/1 var(--display);color:#fff3df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 .4cqw 0 rgba(0,0,0,.45);
   background:linear-gradient(color-mix(in srgb,var(--kc) 85%,#fff),var(--kc));clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);filter:drop-shadow(0 .6cqw 0 rgba(0,0,0,.35))}
 .tc-typ{position:relative;z-index:2;margin-top:1.2cqw;font:800 2.7cqw/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:color-mix(in srgb,var(--kc) 70%,#000)}
 /* Muster: Strahlen und Wellen vom Namensbanner auf marmoriertem Pergament */
@@ -3608,8 +3608,10 @@ html.pcnav #scr-profile #pf-frames{grid-template-columns:repeat(5,minmax(0,1fr))
 .tc.v-full .tc-blur{display:block;position:absolute;inset:-8%;background-position:center 70%;background-size:cover;filter:blur(2.6cqw) saturate(1.15) brightness(.75);transform:scale(1.15)}
 .tc.v-full .tc-art img{position:absolute;top:0;left:0;width:100%;height:auto;aspect-ratio:1;-webkit-mask:linear-gradient(#000 78%,transparent 100%);mask:linear-gradient(#000 78%,transparent 100%)}
 .tc.v-full .tc-pat{display:none}
-.tc.v-full .tc-rib{margin-top:auto}
-.tc.v-full .tc-typ{color:#f3e2bf;text-shadow:0 .3cqw .6cqw rgba(0,0,0,.9);margin-bottom:1.4cqw}
+/* Karten mit großem Bild (Vollbild und Legendär): Name und Typ oben zwischen den Münzen, damit das Motiv frei bleibt */
+.tc.v-full .tc-rib{position:absolute;top:4cqw;left:50%;transform:translateX(-50%);margin:0;width:60%;padding:2cqw 5cqw 1.5cqw;font-size:calc(var(--nf) * .74)}
+.tc.v-full .tc-typ{position:absolute;top:13.4cqw;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap;color:#f3e2bf;padding:.9cqw 2.4cqw .8cqw;border-radius:99cqw;background:rgba(24,16,10,.72)}
+.tc.v-full .tc-zones{margin-top:auto}
 .tc.v-full .tc-zones{flex:none;padding-top:4.8cqw}.tc.v-full .tc-zone{flex:none;background:rgba(24,16,10,.62);border-color:rgba(232,198,106,.7);color:#fbf3df;backdrop-filter:blur(3px)}
 .tc.v-full .tc-lab{background:rgba(24,16,10,.9);color:#fbe7b0}.tc.v-full .tc-zone.bad .tc-lab{background:#9e2a22;color:#fff3df}
 .tc.v-full .tc-none{color:rgba(240,225,200,.75)}.tc.v-full .tc-flv{color:#efdcb8}

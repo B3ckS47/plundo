@@ -2170,6 +2170,7 @@ function runTip(p){
     if(i.flutRun) rows.push(!usable(p,i) ? {l:`${i.n} (inaktiv)`,v:'0',off:true} : fl ? {l:`${i.n} bei Flut`,v:sign(i.flutRun)} : {l:`${i.n} (nur bei Flut)`,v:'0',off:true});
   });
   if(fl) rows.push({l:'Flut',v:'+1'});
+  if(hasRace(p,'halbling')) rows.push({l:'Kobold: klein und flink',v:'+1'});
   if(p.sand) rows.push({l:'Sand in der Badehose',v:'−2'});
   if(p.tar) rows.push({l:'Teer an den Stiefeln',v:'−1'});
   if(isAb()){ const dr=diveRunMod(p); p.eq.forEach(i=>{ if(i.diveDry && usable(p,i)) rows.push({l:`${i.n}: wasserdicht`,v:'0'}); if(i.diveRun && usable(p,i)) rows.push({l:`${i.n} beim Tauchen`,v:sign(i.diveRun)}); }); if(!p.eq.some(i=>i.diveDry && usable(p,i))) rows.push({l:'Ilse ist abgetaucht',v:'−1'}); }
@@ -2182,13 +2183,13 @@ function runTip(p){
 }
 function goldTip(p){
   const g=p.gold||0, kob=p.race&&p.race.r==='halbling';
-  return `<b class="tip-h">Goldbeutel: ${fmt(g)} Gold</b><span class="tip-n">Beim Verkaufen gibt es je 1000 Gold eine Stufe. Was übrig bleibt, landet im Goldbeutel und zählt beim nächsten Verkauf mit${g&&g<1000?`: Mit Gegenständen für ${fmt(1000-g)} Gold steigst du auf`:''}. Die Siegstufe gibt es dafür nie.${kob?' Als Kobold bringt dir einmal pro Zug ein Verkauf 200 Gold extra.':''}</span>`;
+  return `<b class="tip-h">Goldbeutel: ${fmt(g)} Gold</b><span class="tip-n">Beim Verkaufen gibt es je 1000 Gold eine Stufe. Was übrig bleibt, landet im Goldbeutel und zählt beim nächsten Verkauf mit${g&&g<1000?`: Mit Gegenständen für ${fmt(1000-g)} Gold steigst du auf`:''}. Die Siegstufe gibt es dafür nie.${kob?' Als Kobold bringt dir einmal pro Zug ein Verkauf 300 Gold extra.':''}</span>`;
 }
 function handTip(p){
   return `<b class="tip-h">Handkarten: höchstens ${handLimit(p)}</b><span class="tip-n">Gilt am Ende des eigenen Zugs. Den Überschuss bekommt als Abgabe, wer die niedrigste Stufe hat. Rucksack: ${p.pack.length} von ${packLimit(p)} Gegenständen${(p.gold||0)?`, Goldbeutel: ${fmt(p.gold)} Gold`:''}.${p.human?'':' Welche Karten das sind, ist geheim.'}</span>`;
 }
 const ABIL={
-  elf:['Raum durchsuchen: 2 ziehen, 1 behalten'], zwerg:['Rucksack 5','beliebig viele Sperrige'], halbling:['Feilschen: +200 Gold pro Zug'],
+  elf:['Raum durchsuchen: 2 ziehen, 1 behalten'], zwerg:['Rucksack 5','beliebig viele Sperrige'], halbling:['Weglaufen +1','Feilschen: +300 Gold pro Zug'],
   krieger:['ohne Helfer: +3'], zauberer:['Gegenzauber','Fluchtzauber: Karten abwerfen'], dieb:['verkauft Flüche und Launen'], priester:['gegen Untote: +3','Untote verfolgen ihn nicht'], pirat:['allein gewonnen: +1 Schatz','seefest bei Seegang']
 };
 

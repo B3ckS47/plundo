@@ -277,7 +277,7 @@ const RACES = {
   // Interne Schlüssel bleiben (halbling = Kobold), damit alte Spielstände und Kartenlisten passen.
   elf:{n:'Elf',txt:'Scharfe Augen: Durchsuchst du den Raum, ziehst du 2 Karten und behältst 1.'},
   zwerg:{n:'Zwerg',txt:'Beliebig viele Sperrige Gegenstände. Dein Rucksack fasst 5 statt 3.'},
-  halbling:{n:'Kobold',txt:'Feilschen: Einmal pro Zug bringt dir ein Verkauf 200 Gold extra.'}
+  halbling:{n:'Kobold',txt:'Klein und flink: Weglaufen +1. Feilschen: Einmal pro Zug bringt dir ein Verkauf 300 Gold extra.'}
 };
 const CLASSES = {
   // Interne Schlüssel bleiben (dieb = Hehler, priester = Exorzist).
@@ -805,7 +805,7 @@ function usable(p,it){
 function reqName(it){ if(!it.req) return ''; return it.req.cls ? CLASSES[it.req.cls].n : RACES[it.req.race].n; }
 function itemBonus(p){ return p.eq.filter(i=>usable(p,i)).reduce((s,i)=>s+(i.b||0),0); }
 function power(p){ return p.lvl + itemBonus(p); }
-function runBonus(p){ let b=0; const fl=isFlut(); p.eq.forEach(i=>{ if(i.run && usable(p,i)) b+=i.run; if(fl && i.flutRun && usable(p,i)) b+=i.flutRun; }); if(fl) b+=1; if(p.sand) b-=2; if(p.tar) b-=1; b+=diveRunMod(p); return b; }
+function runBonus(p){ let b=0; const fl=isFlut(); p.eq.forEach(i=>{ if(i.run && usable(p,i)) b+=i.run; if(fl && i.flutRun && usable(p,i)) b+=i.flutRun; }); if(fl) b+=1; if(p.sand) b-=2; if(p.tar) b-=1; if(hasRace(p,'halbling')) b+=1; b+=diveRunMod(p); return b; }
 function handsUsed(p){ return p.eq.filter(i=>i.slot==='hand').reduce((s,i)=>s+(i.hands||1),0); }
 function canEquip(p,c){
   if(c.k!=='item') return {ok:false, why:'Das ist kein Gegenstand.'};
@@ -865,7 +865,7 @@ const sellable = (p,c) => goldOf(p,c)>0;
 // Goldbeutel: Was nicht für eine Stufe reicht, bleibt im Beutel (p.gold).
 function sellValue(p,cards){
   const raw=cards.reduce((s,c)=>s+goldOf(p,c),0);
-  const bonus=(hasRace(p,'halbling') && !p.soldDouble && cards.length) ? 200 : 0;
+  const bonus=(hasRace(p,'halbling') && !p.soldDouble && cards.length) ? 300 : 0;
   const purse=p.gold||0, sum=raw+bonus+purse;
   return {raw, bonus, purse, sum, dbl:bonus>0, lv:Math.floor(sum/1000)};
 }
@@ -1319,7 +1319,7 @@ function botSell(p){
   const cands=[...p.pack,...p.hand.filter(c=>c.k==='item' && gainOf(p,c)<=0), ...(hasCls(p,'dieb') ? p.hand.filter(c=>(c.k==='curse'||c.k==='enh') && keepValue(p,c)<5) : [])];
   const pick=chooseSell(p,cands); if(!pick.length) return;
   const {v,lv}=doSell(p,pick); if(lv<1) return;
-  log(`${p.name} verkauft ${pick.map(c=>c.n).join(', ')} für ${fmt(v.raw+v.bonus)} Gold${v.bonus?' (als Kobold mit 200 Gold Aufschlag)':''} und steigt auf Stufe ${p.lvl}.${p.gold?` Im Goldbeutel: ${fmt(p.gold)} Gold.`:''}`);
+  log(`${p.name} verkauft ${pick.map(c=>c.n).join(', ')} für ${fmt(v.raw+v.bonus)} Gold${v.bonus?' (als Kobold mit 300 Gold Aufschlag)':''} und steigt auf Stufe ${p.lvl}.${p.gold?` Im Goldbeutel: ${fmt(p.gold)} Gold.`:''}`);
   ruleOnce('sell','Verkaufen: Je 1.000 Gold gibt es 1 Stufe. Was übrig bleibt, kommt in den Goldbeutel.');
 }
 function curseHits(t,c){
@@ -1737,7 +1737,7 @@ async function runAway(p,m,i=0,n=1){
   const need=5-mod;
   const nebel=p.hand.find(c=>c.escape);
   if(p.human){
-    const parts=[]; p.eq.forEach(i=>{ if(i.run && usable(p,i)) parts.push(`${i.n} +${i.run}`); if(isFlut() && i.flutRun && usable(p,i)) parts.push(`${i.n} bei Flut +${i.flutRun}`); }); if(isFlut()) parts.push('Flut +1'); if(p.sand) parts.push('Sand in der Badehose −2'); if(p.tar) parts.push('Teer an den Stiefeln −1'); { const dr=diveRunMod(p); if(isAb()) parts.push(`Ilse abgetaucht ${dr>=0?'+':'−'}${Math.abs(dr)}`); } if(deep) parts.push('Tiefsee −1'); if(m.c.run) parts.push(`${m.c.n} ${sign(m.c.run)}`);
+    const parts=[]; p.eq.forEach(i=>{ if(i.run && usable(p,i)) parts.push(`${i.n} +${i.run}`); if(isFlut() && i.flutRun && usable(p,i)) parts.push(`${i.n} bei Flut +${i.flutRun}`); }); if(isFlut()) parts.push('Flut +1'); if(hasRace(p,'halbling')) parts.push('Kobold +1'); if(p.sand) parts.push('Sand in der Badehose −2'); if(p.tar) parts.push('Teer an den Stiefeln −1'); { const dr=diveRunMod(p); if(isAb()) parts.push(`Ilse abgetaucht ${dr>=0?'+':'−'}${Math.abs(dr)}`); } if(deep) parts.push('Tiefsee −1'); if(m.c.run) parts.push(`${m.c.n} ${sign(m.c.run)}`);
     const keep=ACT; ACT=p.id;
     const v=await askAs(p, ()=>({title:`Weglaufen vor ${m.c.n}${n>1?` (Monster ${i+1} von ${n})`:''}`, text: need<=1 ? 'Mit deinen Boni klappt die Flucht auf jeden Fall.' : need>6 ? 'Mit diesen Mali schaffst du es nur mit Hilfe von Karten.' : `Du brauchst eine ${need}${need<6?' oder mehr':''}. Grundwert 5${parts.length?', '+parts.join(', '):''}.`,
       hint:[`Misslingt es: ${m.c.badTxt}`, ...(n>1?['Bei mehreren Monstern läufst du vor jedem einzeln weg.']:[]), ...(nebel?[left>1?`Mit ${nebel.n} entkommst du sicher, und zwar vor allen ${left} übrigen Monstern.`:`Mit ${nebel.n} entkommst du sicher.`]:[])],
@@ -1982,14 +1982,14 @@ async function startSell(pre){
   try{
     const sel=await selAs(p, {ctx:'sell', title:'Gegenstände verkaufen', text:'Wähle, was du verkaufen willst. Je 1.000 Gold gibt es 1 Stufe, der Rest kommt in deinen Goldbeutel.', min:1, max:99, pre: Array.isArray(pre)?pre:(pre?[pre]:[]), cancel:true,
       filter:(c,w)=> sellable(p,c) && ['hand','eq','pack'].includes(w) && (typeof tutSellOk!=='function' || tutSellOk(c)),
-      extra:cs=>{ const v=sellValue(p,cs), lv=Math.min(v.lv,WINLVL()-1-p.lvl), rest=v.sum-lv*1000; return `Summe: <b>${fmt(v.sum)} Gold</b>${v.purse?` (davon ${fmt(v.purse)} aus dem Goldbeutel)`:''}${v.bonus?' · Kobold: +200 Gold':''} · ergibt <b>${lv} ${pl(lv,'Stufe','Stufen')}</b>${rest>0&&cs.length?` · ${fmt(rest)} Gold bleiben im Beutel`:''}`; },
+      extra:cs=>{ const v=sellValue(p,cs), lv=Math.min(v.lv,WINLVL()-1-p.lvl), rest=v.sum-lv*1000; return `Summe: <b>${fmt(v.sum)} Gold</b>${v.purse?` (davon ${fmt(v.purse)} aus dem Goldbeutel)`:''}${v.bonus?' · Kobold: +300 Gold':''} · ergibt <b>${lv} ${pl(lv,'Stufe','Stufen')}</b>${rest>0&&cs.length?` · ${fmt(rest)} Gold bleiben im Beutel`:''}`; },
       validate:cs=>null,
       confirm:()=>'Verkaufen'});
     if(!sel || !sel.length) return;
     const cs=sel.map(u=>findCard(u,p)).filter(Boolean); if(!cs.length) return;
     const {v,lv}=doSell(p,cs); track('gold', v.raw+v.bonus);
-    log(`${nm(p)} ${V(p,'verkaufst','verkauft')} ${cs.map(c=>c.n).join(', ')} für ${fmt(v.raw+v.bonus)} Gold${v.bonus?' (als Kobold mit 200 Gold Aufschlag)':''}${lv?`: Stufe ${p.lvl}`:''}.${p.gold?` Im Goldbeutel: ${fmt(p.gold)} Gold.`:''}`,'good');
-    if(v.bonus) ruleOnce('halbsell','Kobold: Einmal pro Zug bringt ein Verkauf 200 Gold extra.');
+    log(`${nm(p)} ${V(p,'verkaufst','verkauft')} ${cs.map(c=>c.n).join(', ')} für ${fmt(v.raw+v.bonus)} Gold${v.bonus?' (als Kobold mit 300 Gold Aufschlag)':''}${lv?`: Stufe ${p.lvl}`:''}.${p.gold?` Im Goldbeutel: ${fmt(p.gold)} Gold.`:''}`,'good');
+    if(v.bonus) ruleOnce('halbsell','Kobold: Einmal pro Zug bringt ein Verkauf 300 Gold extra.');
     ruleOnce('sell','Verkaufen: Je 1.000 Gold gibt es 1 Stufe. Was übrig bleibt, kommt in den Goldbeutel und zählt beim nächsten Verkauf mit.');
   }catch(e){ if(e!==STALE) throw e; }
 }
@@ -1999,7 +1999,7 @@ async function startSell(pre){
 function zoneOf(uid){ const p=me(); if(p.hand.some(c=>c.uid===uid)) return 'hand'; if(p.pack.some(c=>c.uid===uid)) return 'pack'; if(p.eq.some(c=>c.uid===uid)) return 'eq'; return null; }
 function cheapest(p,n){ return p.hand.slice().sort((a,b)=>keepValue(p,a)-keepValue(p,b)).slice(0,n); }
 const names = cs => cs.map(c=>c.n).join(', ');
-function dblWhy(v){ return (v.bonus ? ' Als Kobold feilschst du einmal pro Zug 200 Gold heraus.' : '') + (v.purse ? ` Aus dem Goldbeutel kommen ${fmt(v.purse)} Gold dazu.` : ''); }
+function dblWhy(v){ return (v.bonus ? ' Als Kobold feilschst du einmal pro Zug 300 Gold heraus.' : '') + (v.purse ? ` Aus dem Goldbeutel kommen ${fmt(v.purse)} Gold dazu.` : ''); }
 function chooseSell(p,cands){
   const maxLv=WINLVL()-1-p.lvl, target=Math.min(Math.floor(sellValue(p,cands).sum/1000),maxLv);
   if(target<1) return [];

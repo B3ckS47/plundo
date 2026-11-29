@@ -21,7 +21,7 @@ const TC_HUNT = {und: ['Untotenjäger', 'Untote'], undead: ['Untotenjäger', 'Un
 const TC_PERKS = {
   elf: [['Scharfe Augen', 'Durchsuchst du den Raum, ziehst du 2 Karten und behältst 1.']],
   zwerg: [['Packesel', 'Du darfst beliebig viele sperrige Gegenstände tragen, und dein Rucksack fasst 5 statt 3 Karten.']],
-  halbling: [['Feilschen', 'Einmal pro Zug bringt dir ein Verkauf 200 Gold extra.']],
+  halbling: [['Flink 1', 'Beim Weglaufen hast du +1.'], ['Feilschen', 'Einmal pro Zug bringt dir ein Verkauf 300 Gold extra.']],
   krieger: [['Allein stark 3', 'Kämpfst du ohne Helfer, hast du +3.']],
   zauberer: [['Gegenzauber', 'Einmal pro Kampf 2 Karten abwerfen und eine Laune oder einen Einmal-Gegenstand gegen dich aufheben. Misslingt ein Fluchtwurf: bis zu 3 Karten abwerfen, je +1.']],
   dieb: [['Schwarzmarkt', 'Du darfst auch Flüche und Launen verkaufen, für je 200 Gold.']],
@@ -229,7 +229,8 @@ function tcHTML(c, v = '') {
   if (v === 'alt' && !altArt) v = 'full';
   const art = altArt || ART[c.n];
   const rar = TC_VAR_RAR[v] || 1;
-  const nf = Math.min(7, 7 * 15 / Math.max(15, c.n.length));
+  // Banner hat feste Breite: nur die Schrift wird bei langen Namen kleiner
+  const nf = Math.min(7, 150 / Math.max(1, c.n.length));
   const vCls = v === 'foil' ? ' v-foil' : v === 'full' ? ' v-full' : v === 'alt' ? ' v-full v-alt' : '';
   const artH = art ? `<img src="${art}" alt="" draggable="false">` : `<img class="tc-noart" src="${human ? TC_ICON.race : TC_ICON.none}" alt="">`;
   return `<div class="tc k-${c.k}${vCls}"><div class="tc-f">
