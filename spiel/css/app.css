@@ -1075,16 +1075,26 @@ input[type=range]{accent-color:#ff8a1f}
 .ash{position:absolute;inset:0;pointer-events:none;display:none;overflow:hidden;z-index:30}
 #app.tbl-urwald .ash{display:block}
 .ash::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease;
-  background:radial-gradient(ellipse 130% 65% at 50% -10%,rgba(110,100,94,.85),rgba(90,80,74,0) 72%),linear-gradient(rgba(120,110,104,.5),rgba(80,70,64,.32) 55%,rgba(170,64,20,.42));
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");-webkit-mask-size:480px;mask-size:480px;animation:ash-drift 26s linear infinite}
+  background:radial-gradient(ellipse 130% 65% at 50% -10%,rgba(110,100,94,.85),rgba(90,80,74,0) 72%),linear-gradient(rgba(120,110,104,.5),rgba(80,70,64,.32) 55%,rgba(170,64,20,.42))}
 .ash i{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;
   background-image:radial-gradient(circle,#ffe39a 0 2px,rgba(255,140,40,.7) 3.2px,transparent 5px),radial-gradient(circle,#ff9a3c 0 1.6px,rgba(255,90,20,.6) 2.8px,transparent 4.4px),radial-gradient(circle,rgba(215,210,205,.9) 0 1.6px,transparent 3px);
-  background-size:190px 230px,130px 170px,90px 110px;background-position:0 0,60px 90px,30px 40px;animation:ember-rise 7s linear infinite}
+  background-size:173px 263px,127px 191px,97px 149px;background-position:11px 37px,71px 113px,43px 7px;animation:ember-rise 7s linear infinite}
+.ash i::after{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,#ffcf70 0 1.6px,rgba(255,120,30,.6) 2.8px,transparent 4.4px),radial-gradient(circle,rgba(190,185,180,.8) 0 1.3px,transparent 2.6px);background-size:229px 307px,151px 223px;background-position:97px 151px,19px 61px;animation:ember-rise2 11s linear infinite}
 #app.tbl-urwald.vulkan .ash::before{opacity:.6}
 #app.tbl-urwald.vulkan .ash i{opacity:1}
 #app.tbl-urwald.vwarn .ash::before{opacity:.22}
-@keyframes ash-drift{to{-webkit-mask-position:480px 0;mask-position:480px 0}}
-@keyframes ember-rise{to{background-position:20px -230px,90px -80px,10px -70px}}
+/* Vulkanausbruch im Hintergrund: eine Aschewolke senkt sich von oben herab (Gegenstück zum Wasser), bei der Warnung lugt sie schon herein */
+.ashbg{position:absolute;inset:0;pointer-events:none;display:none;overflow:hidden}
+#app.tbl-urwald .ashbg{display:block}
+.ashbg i{position:absolute;left:-10%;right:-10%;top:0;height:60%;transform:translateY(-105%);transition:transform 2.4s cubic-bezier(.3,.7,.3,1);
+  background:radial-gradient(100px 80px at 120px 62%,rgba(130,120,112,.36),rgba(130,120,112,0)),radial-gradient(110px 90px at 290px 32%,rgba(120,110,104,.3),rgba(120,110,104,0)),radial-gradient(90px 80px at 430px 70%,rgba(140,128,120,.32),rgba(140,128,120,0)),radial-gradient(110px 70px at 380px 12%,rgba(20,16,14,.4),rgba(20,16,14,0)) 0 0/540px calc(100% - 90px) repeat-x,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 90'%3E%3Cg fill='%235a4740'%3E%3Ccircle cx='18' cy='6' r='34'/%3E%3Ccircle cx='74' cy='2' r='26'/%3E%3Ccircle cx='122' cy='10' r='38'/%3E%3Ccircle cx='184' cy='0' r='24'/%3E%3Ccircle cx='232' cy='8' r='36'/%3E%3Ccircle cx='292' cy='2' r='28'/%3E%3Ccircle cx='342' cy='6' r='32'/%3E%3C/g%3E%3C/svg%3E") repeat-x 0 100%/360px 90px,linear-gradient(#211b19,#352d2a 40%,#5a4740 calc(100% - 90px),transparent calc(100% - 90px));
+  animation:ashbg-drift 30s linear infinite}
+#app.tbl-urwald.vulkan .ashbg i{transform:translateY(0)}
+#app.tbl-urwald.vwarn .ashbg i{transform:translateY(-80%)}
+@keyframes ashbg-drift{to{background-position:540px 0,360px 100%,0 0}}
+@media (prefers-reduced-motion:reduce){.ashbg i{animation:none}}
+@keyframes ember-rise{to{background-position:31px -226px,96px -78px,51px -142px}}
+@keyframes ember-rise2{to{background-position:79px -156px,44px -162px}}
 /* Ausbruch: kurzes Beben */
 #app.beben{animation:beben .9s ease-in-out}
 @keyframes beben{0%,100%{transform:none}15%{transform:translate(-3px,1px)}30%{transform:translate(3px,-2px)}45%{transform:translate(-2px,2px)}60%{transform:translate(2px,-1px)}80%{transform:translate(-1px,1px)}}
