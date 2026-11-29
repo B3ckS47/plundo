@@ -919,10 +919,12 @@ function dailyState() {
 }
 // Laufende Serie: zählt, solange gestern oder heute mindestens ein Auftrag erledigt wurde
 function streakNow() { const s = dailyState().streak; return s.last === dayKey() || s.last === dayOffset(-1) ? s.n : 0; }
-// Nächstes Serienziel nach n Tagen: bei 3 Tagen 20 Münzen, alle 7 Tage der Rahmen (sonst 40 Münzen)
-// Serienziele bringen Truhen: nach 3 Tagen eine Holztruhe, alle 7 Tage eine Goldtruhe. Kaufen kann man sie nicht.
+// Serie: jeden Tag Münzen (STREAK_DAY), alle drei Tage eine Truhe, abwechselnd Holz (Tag 3, 9, 15 …) und Gold (Tag 6, 12, 18 …).
+// Kaufen kann man Truhen nicht.
 const CHESTS = {holz: {n: 'Holztruhe'}, gold: {n: 'Goldtruhe'}};
-function streakGoal(at) { const t = at === 3 ? 'holz' : 'gold'; return {chest: t, l: `zur ${CHESTS[t].n}`}; }
+const STREAK_EVERY = 3, STREAK_DAY = 10;
+const streakChestType = at => (at / STREAK_EVERY) % 2 === 1 ? 'holz' : 'gold';
+function streakGoal(at) { const t = streakChestType(at); return {chest: t, l: `zur ${CHESTS[t].n}`}; }
 const chestsWaiting = () => dailyState().chests || [];
 // Truhe öffnen: Holztruhe meist Münzen, manchmal etwas Einfaches nur aus Truhen oder aus dem Krämerladen;
 // Goldtruhe sicher etwas (zuerst der Rahmen „Wochenstammgast“, dann Seltenes nur aus Truhen) und dazu Münzen.
@@ -944,7 +946,7 @@ function openChest() {
   STORY.coins += coins; saveStory(); saveDaily();
   return {t: c.t, id, coins, booster};
 }
-function streakNext(n) { const at = n < 3 ? 3 : n < 7 ? 7 : Math.ceil((n + 1) / 7) * 7; return Object.assign({at, from: at === 3 ? 0 : at === 7 ? 3 : at - 7}, streakGoal(at)); }
+function streakNext(n) { const at = (Math.floor(n / STREAK_EVERY) + 1) * STREAK_EVERY; return Object.assign({at, from: at - STREAK_EVERY}, streakGoal(at)); }
 // Längste je erreichte Serie (auch wenn die aktuelle schon abgerissen ist)
 function streakBest() { const s = dailyState().streak; return Math.max(s.best || 0, s.n || 0); }
 function streakToday() { return dailyState().streak.last === dayKey(); }
@@ -955,15 +957,14 @@ function bumpStreak() {
   s.best = Math.max(s.best || 0, s.n);   // Rekord fürs Profil
   streakChest(s);
 }
-// Ab der zweiten Woche Münzen zwischendurch: am 3. und 6. Tag jeder Woche (Tag 10, 13, 17, 20 …)
-const STREAK_COINS = {3: 10, 6: 15};
-const streakCoins = n => n > 7 ? STREAK_COINS[n % 7] || 0 : 0;
-// Serienziel erreicht: Truhe dazulegen (3. Tag Holz, alle 7 Tage Gold) bzw. Münzen gutschreiben
+// Jeder Serientag bringt Münzen
+const streakCoins = n => n > 0 ? STREAK_DAY : 0;
+// Neuer Serientag: Münzen gutschreiben, jeden dritten Tag zusätzlich eine Truhe dazulegen
 function streakChest(s) {
-  const t = s.n === 3 ? 'holz' : s.n % 7 === 0 ? 'gold' : null;
-  if (t) { const d = dailyState(); (d.chests = d.chests || []).push({t, n: s.n}); DAILY_NOTIFY && DAILY_NOTIFY(`Serie: ${s.n} Tage! Eine ${CHESTS[t].n} wartet auf dich.`, 0); }
-  const c = streakCoins(s.n);
-  if (c) { STORY.coins += c; saveStory(); DAILY_NOTIFY && DAILY_NOTIFY(`Serie: ${s.n} Tage! Hilde legt dir Münzen hin.`, c); }
+  const c = streakCoins(s.n), t = s.n % STREAK_EVERY === 0 ? streakChestType(s.n) : null;
+  if (c) { STORY.coins += c; saveStory(); }
+  if (t) { const d = dailyState(); (d.chests = d.chests || []).push({t, n: s.n}); }
+  DAILY_NOTIFY && DAILY_NOTIFY(t ? `Serie: ${s.n} Tage! Eine ${CHESTS[t].n} wartet auf dich.` : `Serie: ${s.n} ${s.n === 1 ? 'Tag' : 'Tage'}! Hilde legt dir Münzen hin.`, c);
 }
 // Testphase: Serie um einen Tag verlängern bzw. auf 0 setzen
 function cheatStreak() { const s = dailyState().streak; s.n = streakNow() + 1; s.last = dayKey(); s.best = Math.max(s.best || 0, s.n); streakChest(s); saveDaily(); return s.n; }

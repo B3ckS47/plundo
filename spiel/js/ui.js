@@ -89,7 +89,7 @@ function cosmeticSource(id) {
     if (it) return `${cosmeticName(id)}: in ${wLabel(w)} bei „${st.name}“ für ${it.price} Münzen.`;
   }
   for (const w of WORLDS) if (w.starReward && w.starReward.id === id) return `${cosmeticName(id)}: für ${w.starReward.n} Sterne in ${wLabel(w)}.`;
-  if (id === STREAK_FRAME) return `${cosmeticName(id)}: steckt in der Goldtruhe, die es alle 7 Tage Auftrags-Serie gibt.`;
+  if (id === STREAK_FRAME) return `${cosmeticName(id)}: steckt in der ersten Goldtruhe, die es am 6. Tag der Auftrags-Serie gibt.`;
   const rn = rarityName(id), rr = rarityOf(id) > 2 ? ' Je seltener, desto seltener taucht es auf.' : '';
   if (CHEST_ITEMS.gold.includes(id) || CHEST_ITEMS.holz.includes(id)) return `${cosmeticName(id)} (${rn}): nur aus Truhen, die es für die Auftrags-Serie gibt.${rr}`;
   const sh = shopItem(id); if (sh) return `${cosmeticName(id)} (${rn}): im Krämerladen für ${sh.price} Münzen, wenn er im Angebot ist, oder mit Glück aus einer Truhe.${rr}`;
@@ -1636,12 +1636,11 @@ function candleHtml(on) { return `<span class="candle${on ? ' on' : ''}" aria-hi
 // Fortschritt der Serie: durchgehende Schiene, ein Punkt pro Tag, am Ende die Belohnung (Auftragsbrett und Startseite)
 function streakTrack(sk) {
   const today = sk > 0 && streakToday(), days = n => `${n} ${n === 1 ? 'Tag' : 'Tage'}`;
-  const hit = today && (sk === 3 || (sk >= 7 && sk % 7 === 0));   // heute ein Ziel erreicht: Leiste bleibt bis morgen voll
+  const hit = today && sk % STREAK_EVERY === 0;   // heute ein Ziel erreicht: Leiste bleibt bis morgen voll
   const nx = streakNext(hit ? sk - 1 : sk), len = nx.at - nx.from, fill = sk - nx.from, f = n => (n / len).toFixed(4);
   const dots = Array.from({length: len - 1}, (_, k) => { const i = k + 1, cl = i <= fill ? 'f' : i === fill + 1 && !today ? 't' : '', c = streakCoins(nx.from + i);
     return `<span class="sk-dot ${cl}${c ? ' sk-coin' : ''}" style="--f:${f(i)};--d:${(0.15 + i / len * 0.7).toFixed(2)}s">${c ? coinImg : ''}<em>${c ? `+${c}` : nx.from + i}</em></span>`; }).join('');
-  // nächste Münzen-Stufe vor der Truhe (ab Woche 2)
-  let nc = 0; for (let d = sk + 1; d < nx.at; d++) if (streakCoins(d)) { nc = d; break; }
+  const nc = 0;   // Münzen gibt es jeden Tag, die Beschriftung nennt die Truhe
   // am Ende eine Truhe: wartet eine aufs Öffnen, wackelt sie; heute erreicht und schon offen: offene Truhe, grün umrandet
   const wait = chestsWaiting()[0];
   const goal = wait ? `<span class="sk-goal ready" style="--f:1" data-chest><img src="icons/truhe-${wait.t}-zu.png" alt="${CHESTS[wait.t].n}"><em>Öffnen!</em></span>`
@@ -1657,7 +1656,7 @@ function streakBox(sk) {
     : tr.today ? 'Heute geschafft! Morgen geht es weiter.' : 'Heute noch offen. Sonst erlischt die Kerze um Mitternacht.';
   return `<div class="streakbox${sk ? ' lit' : ''}"><div class="sk-head">${candleHtml(sk > 0)}<div class="sk-main">` +
     `<b>${sk ? `<span class="sk-n">${sk}</span> ${sk === 1 ? 'Tag' : 'Tage'} in Folge` : 'Noch keine Serie'}</b><span class="sk-txt">${txt}</span></div></div>${tr.html}${chestsWaiting().length ? `<button type="button" class="btn primary small sk-open" data-chest>${CHESTS[chestsWaiting()[0].t].n} öffnen</button>` : ''}` +
-    `<span class="sk-info">In der Holztruhe stecken Münzen oder mit Glück ein Porträt, Rahmen oder Titel. In der Goldtruhe ist sicher eins davon. Mit Glück liegt in beiden auch ein Booster mit Sammelkarten. Ab der zweiten Woche gibt es zwischendurch Münzen.</span></div>`;
+    `<span class="sk-info">Jeder Tag in Folge bringt ${STREAK_DAY} Münzen, jeder dritte Tag zusätzlich eine Truhe, abwechselnd Holz und Gold. In der Holztruhe stecken Münzen oder mit Glück ein Porträt, Rahmen oder Titel. In der Goldtruhe ist sicher eins davon. Mit Glück liegt in beiden auch ein Booster mit Sammelkarten.</span></div>`;
 }
 // Truhe öffnen: wackelt immer stärker, heller Blitz (darin wechselt das Bild auf offen), Strahlen, Münzregen, Beute steigt auf
 function showChest() {
@@ -1997,7 +1996,7 @@ function go(a) {
     case 'storygo': storyGo(); break;
     case 'playnow': playNow(); break;
     case 'chest': showChest(); break;
-    case 'streakplus': { const n = cheatStreak(); if (!chestsWaiting().length || n % 7 && n !== 3) toast(`Serie: ${n} ${n === 1 ? 'Tag' : 'Tage'}`); renderSaveInfo(); break; }
+    case 'streakplus': { cheatStreak(); renderSaveInfo(); break; }
     case 'streakreset': resetStreak(); toast('Serie auf 0 gesetzt'); renderSaveInfo(); break;
     case 'unlockall': confirmDialog('Alles freischalten?', 'Alle Welten werden gekauft, jede Station gilt mit allen Sternen als geschafft, und alle Decks, Tische, Musikstücke, Titel, Rahmen und Porträts werden freigeschaltet.', 'Freischalten', 'Abbrechen').then(ok => { if (!ok) return; unlockAll(); toast('Alles freigeschaltet'); renderSaveInfo(); renderControls(); }); break;
     case 'buyreset': PURCHASE.worlds = {}; savePurchase(); toast('Käufe zurückgesetzt'); renderSaveInfo(); break;
