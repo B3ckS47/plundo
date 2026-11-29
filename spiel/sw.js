@@ -1,5 +1,5 @@
 /* Service Worker: macht die App offline spielbar. Wird von build_mobile.py erzeugt. */
-const CACHE = 'loota-79cd812714';
+const CACHE = 'loota-50ea1d1762';
 // Pfad -> Prüfsumme. CORE wird beim Installieren geladen, LATER erst bei Bedarf bzw. im Hintergrund.
 const CORE = {
 "./": "0c775be692",
@@ -264,7 +264,7 @@ const CORE = {
 "icons/truhe-holz-auf.png": "5af579188a",
 "icons/truhe-holz-klein.png": "ca4d6949ba",
 "icons/truhe-holz-zu.png": "e4c7153746",
-"icons/welt-grund.webp": "45d39a915a",
+"icons/welt-grund.webp": "79872fae75",
 "icons/wert-gold.png": "4695900017",
 "icons/wert-hand.png": "cbbc9629f5",
 "icons/wert-kampf.png": "2b7873c89d",
@@ -538,10 +538,10 @@ const LATER = {
 "icons/rahmen-walblau.webp": "ae020d5600",
 "icons/rahmen-wochenstammgast-k.webp": "7ed8b460ae",
 "icons/rahmen-wochenstammgast.webp": "d43dab0c18",
-"icons/welt-keller.webp": "dc171b1f5f",
-"icons/welt-meer.webp": "b7ff329546",
-"icons/welt-strand.webp": "e2dee6dfa2",
-"icons/welt-wald.webp": "6cffe87469",
+"icons/welt-keller.webp": "f8e9449560",
+"icons/welt-meer.webp": "dc45486484",
+"icons/welt-strand.webp": "808255a040",
+"icons/welt-wald.webp": "1efce6915b",
 "app-icons/apple-touch-icon.png": "6f45106b4b",
 "app-icons/icon-192.png": "8fa6d8dee4",
 "app-icons/icon-512.png": "eeaa748617",
