@@ -1730,7 +1730,7 @@ function afterBooster() { renderTitle(); renderWnav(); if (CUR === 'cards') rend
 // Booster-Regal des Krämerladens: ein Booster je freigeschalteter Welt und Tag
 // Booster-Vitrine mit den vier Boostern des Tages; dazu offen, was in einem Booster steckt. PC: 3 Spalten, Handy (phone): 2 Spalten und „Kaufen (Preis)“ wie im übrigen Laden
 function boosterCaseHTML(phone) {
-  const offers = boosterOffers(), poor = STORY.coins < BOOSTER.price;
+  const offers = boosterOffers(), poor = STORY.coins < BOOSTER.price, bd = boosterBundle();
   const cells = offers.length ? offers.map(({w, sold, i}) => {
     const cs = collStats(w), pct = cs.n ? Math.round(100 * cs.foil / cs.n) : 0;
     const btn = sold ? '<span class="bx-btn sold">Morgen wieder</span>'
@@ -1739,15 +1739,32 @@ function boosterCaseHTML(phone) {
       `<b class="bx-name">${esc(TC_WORLD[w].n)}</b>` +
       `<span class="bx-coll" title="Glitzer ${cs.foil}/${cs.n} · Vollbild ${cs.full}/${cs.n}${cs.altN ? ` · Legendär ${cs.alt}/${cs.altN}` : ''}"><i><em style="width:${pct}%"></em></i><small>${cs.foil}/${cs.n}</small></span>${btn}</div>`;
   }).join('') : '<div class="bx-item bx-none"><b class="bx-name">Alles gesammelt</b><small>Neue Booster gibt es mit der nächsten Welt.</small></div>';
+  // Viertes Fach: Vorteilspaket mit drei zufälligen Boostern
+  const deal = !bd ? '' : (() => {
+    const bpoor = STORY.coins < bd.price, names = bd.ws.map(w => TC_WORLD[w].n).join(', ');
+    const btn = bd.sold ? '<span class="bx-btn sold">Morgen wieder</span>'
+      : `<button type="button" class="bx-btn buy" data-bbundle${bpoor ? ' disabled' : ''}>${phone ? `Kaufen (${bd.price})` : `${coinImg}<s>${bd.base}</s><b>${bd.price}</b>`}</button>`;
+    return `<div class="bx-item bx-deal${bd.sold ? ' sold' : ''}"><div class="bx-stage">${bd.ws.map((w, k) => `<span class="bx-fan f${k}">${boosterPackHTML(w, ' bx')}</span>`).join('')}` +
+      `${bd.sold ? '<span class="bx-stamp">Gekauft</span>' : `<span class="bx-pct">−${BUNDLE.pct} %</span>`}</div>` +
+      `<b class="bx-name">Vorteilspaket</b><small class="bx-sub">${BUNDLE.n} Booster: ${esc(names)}</small>${btn}</div>`;
+  })();
   const r = (cls, l, t) => `<li><span class="bx-r ${cls}">${l}</span>${t}</li>`;
-  const info = `<div class="bx-info"><b>Was steckt drin?</b><ul>` +
-    r('s', 'S', '2 Glitzerkarten') +
-    `<li class="bx-third"><span class="bx-r q">?</span><span>Dritte Karte<small>Glitzer ${Math.round((1 - BOOSTER.full - BOOSTER.alt) * 100)} % · Vollbild ${Math.round(BOOSTER.full * 100)} % · Legendär ${Math.round(BOOSTER.alt * 100)} %</small></span></li></ul>` +
-    `<p>Doppelte werden zu Münzen: ${BOOSTER.dup.foil}, ${BOOSTER.dup.full} oder ${BOOSTER.dup.alt}.</p><p class="bx-day">Vier Booster am Tag aus wechselnden Welten. Neue Auswahl in ${untilMidnight()}.</p></div>`;
-  return cells + info;
+  const pF = Math.round((1 - BOOSTER.full - BOOSTER.alt) * 100), pE = Math.round(BOOSTER.full * 100), pL = Math.round(BOOSTER.alt * 100);
+  const day = `<p class="bx-day">Drei Booster und ein Vorteilspaket am Tag, aus wechselnden Welten. Neue Auswahl in ${untilMidnight()}.</p>`;
+  // PC: die drei Plätze eines Boosters als Karten nebeneinander (wie bei Sammelkarten-Boostern üblich)
+  const slot = (v, no, title, sub) => `<div class="bxs-slot"><span class="bxs-cards">${v.map(x => `<i class="bxs-card v-${x}"><em class="bx-r ${x}">${{foil: 'S', full: 'E', alt: 'L'}[x]}</em></i>`).join('')}</span><b>Platz ${no}</b><span>${title}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const info = phone
+    ? `<div class="bx-info"><b>Was steckt drin?</b><ul>` + r('s', 'S', '2 Glitzerkarten') +
+      `<li class="bx-third"><span class="bx-r q">?</span><span>Dritte Karte<small>Glitzer ${pF} % · Vollbild ${pE} % · Legendär ${pL} %</small></span></li></ul>` +
+      `<p>Doppelte werden zu Münzen: ${BOOSTER.dup.foil}, ${BOOSTER.dup.full} oder ${BOOSTER.dup.alt}.</p>${day}</div>`
+    : `<div class="bx-info bx-slots"><b>Was steckt drin?</b><div class="bxs-row">` +
+      slot(['foil'], 1, 'Glitzer', '') + slot(['foil'], 2, 'Glitzer', '') +
+      slot(['foil', 'full', 'alt'], 3, 'Glitzer, Vollbild oder Legendär', `${pF} % · ${pE} % · ${pL} %`) + `</div>` +
+      `<p>Jeder Platz zieht mit halber Chance eine Karte, die dir noch fehlt. Doppelte werden zu Münzen: ${BOOSTER.dup.foil} (Glitzer), ${BOOSTER.dup.full} (Vollbild), ${BOOSTER.dup.alt} (Legendär).</p>${day}</div>`;
+  return cells + deal + info;
 }
 // Ab mehr als 5 Welten wechselt die Auswahl täglich, Kuno sagt das dann auch
-const boosterSay = () => `<div class="say"><img src="icons/portrait-kuno.png" alt=""><p>Krämer Kuno: „Vier frische Booster am Tag, jedes Mal aus anderen Welten. Was drin ist, weiß nicht mal ich!“</p></div>`;
+const boosterSay = () => `<div class="say"><img src="icons/portrait-kuno.png" alt=""><p>Krämer Kuno: „Drei frische Booster am Tag, dazu ein Dreierpack zum Vorteilspreis. Was drin ist, weiß nicht mal ich!“</p></div>`;
 function shelfItem(id, base, price, pct, buyAttr) {
   const own = owns(id), poor = STORY.coins < price, [k, key] = id.split(':'), nm = esc(cosmeticName(id).replace(/^\S+ „|“$/g, ''));
   const ware = k === 'title' ? `<span class="sp-ti"><span>${esc(COSMETICS.title[key])}</span></span>` : cosPreview(id);
@@ -2109,6 +2126,10 @@ document.addEventListener('click', e => {
   // Booster kaufen und öffnen, Design einer Karte wählen
   if ((el = t.closest('[data-bbuy]'))) { const r = buyBooster(+el.dataset.bbuy);
     if (r === 'poor') { buzz(40); toast(`Dafür brauchst du ${BOOSTER.price} Münzen.`); return; }
+    if (r === 'ok') { Snd.sfx('coin'); renderSheet(false); renderTitle(); if (CUR === 'shop') renderShopPage(); renderWnav(); showBooster(afterBooster); }
+    return; }
+  if ((el = t.closest('[data-bbundle]'))) { const r = buyBundle();
+    if (r === 'poor') { buzz(40); toast(`Dafür brauchst du ${bundlePrice()} Münzen.`); return; }
     if (r === 'ok') { Snd.sfx('coin'); renderSheet(false); renderTitle(); if (CUR === 'shop') renderShopPage(); renderWnav(); showBooster(afterBooster); }
     return; }
   if ((el = t.closest('[data-bopen]'))) { showBooster(afterBooster); return; }

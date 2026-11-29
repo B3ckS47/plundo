@@ -348,6 +348,9 @@ const cardVariants = n => ['', 'foil', 'full'].concat(ALT_ART[n] ? ['alt'] : [])
 // Kein Glücksspiel für Echtgeld: Booster gibt es nur für erspielte Münzen oder aus Truhen.
 // Dritter Platz: 5 % Legendär, 45 % Vollbild, sonst Glitzer. Die ersten beiden sind immer Glitzer.
 const BOOSTER = {price: 60, alt: 0.05, full: 0.45, pity: 0.5, dup: {foil: 10, full: 25, alt: 100}};
+// Viertes Fach: Vorteilspaket mit drei zufälligen Boostern, 20 % günstiger
+const BUNDLE = {n: 3, pct: 20};
+const bundleBase = () => BUNDLE.n * BOOSTER.price, bundlePrice = () => Math.round(bundleBase() * (100 - BUNDLE.pct) / 100);
 const BOOSTER_DECK = {2: 'keller', 3: 'wald', 4: 'strand', 5: 'meer', 6: 'urwald'};
 // Welten, deren Booster man bekommen kann: Grunddeck immer, die anderen, sobald ihr Deck freigeschaltet ist
 const BOOSTER_SLOTS = 4;
@@ -375,26 +378,37 @@ function boosterPick(eligible, n = BOOSTER_SLOTS, r = Math.random) {
   }
   return out.slice(0, n);
 }
-// Booster-Regal im Krämerladen: vier Fächer am Tag. Gekauft ist ein Fach bis morgen leer.
-// Wird tagsüber eine Welt komplett oder neu freigeschaltet, werden nur die freien Fächer neu belegt.
-function boosterOffers() {
+// Booster-Regal im Krämerladen: drei einzelne Booster und im vierten Fach das Vorteilspaket (drei Booster, 20 % günstiger).
+// Gekauft ist ein Fach bis morgen leer. Wird tagsüber eine Welt komplett oder neu freigeschaltet, werden nur freie Fächer neu belegt.
+const SINGLE_SLOTS = BOOSTER_SLOTS - 1;
+function boosterShop() {
   const d = dailyState(), el = boosterEligible(), key = el.join(',');
-  let sh = d.bShop;
-  if (!sh || sh.day !== d.day) sh = d.bShop = {day: d.day, key, slots: boosterPick(el).map(w => ({w, sold: false}))};
-  else if (sh.key !== key) {
-    const keep = sh.slots.filter(s => s.sold || el.includes(s.w)), cand = boosterPick(el, BOOSTER_SLOTS * 2);
-    for (const w of cand) { if (keep.length >= BOOSTER_SLOTS) break; if (!keep.some(s => s.w === w)) keep.push({w, sold: false}); }
+  let sh = d.bShop, dirty = false;
+  if (!sh || sh.day !== d.day) { sh = d.bShop = {day: d.day, key, slots: boosterPick(el, SINGLE_SLOTS).map(w => ({w, sold: false})), bundle: {ws: boosterPick(el, BUNDLE.n), sold: false}}; dirty = true; }
+  // Stand von vorher (vier Einzelfächer): viertes Fach wird zum Vorteilspaket
+  if (!sh.bundle) { sh.slots = sh.slots.slice(0, SINGLE_SLOTS); sh.bundle = {ws: boosterPick(el, BUNDLE.n), sold: false}; dirty = true; }
+  if (sh.key !== key) {
+    const keep = sh.slots.filter(s => s.sold || el.includes(s.w)), cand = boosterPick(el, SINGLE_SLOTS * 2);
+    for (const w of cand) { if (keep.length >= SINGLE_SLOTS) break; if (!keep.some(s => s.w === w)) keep.push({w, sold: false}); }
     // doppelt nur, wenn es nicht anders geht, und dann gleichmäßig verteilt
-    while (el.length && keep.length < BOOSTER_SLOTS) { const cnt = w => keep.filter(s => s.w === w).length, min = Math.min(...el.map(cnt)), opt = el.filter(w => cnt(w) === min); keep.push({w: opt[Math.floor(Math.random() * opt.length)], sold: false}); }
-    sh.slots = keep; sh.key = key;
-  } else return sh.slots.map((s, i) => ({w: s.w, sold: s.sold, i}));
-  saveDaily();
-  return sh.slots.map((s, i) => ({w: s.w, sold: s.sold, i}));
+    while (el.length && keep.length < SINGLE_SLOTS) { const cnt = w => keep.filter(s => s.w === w).length, min = Math.min(...el.map(cnt)), opt = el.filter(w => cnt(w) === min); keep.push({w: opt[Math.floor(Math.random() * opt.length)], sold: false}); }
+    if (!sh.bundle.sold && sh.bundle.ws.some(w => !el.includes(w))) sh.bundle.ws = boosterPick(el, BUNDLE.n);
+    sh.slots = keep; sh.key = key; dirty = true;
+  }
+  if (dirty) saveDaily();
+  return sh;
 }
+function boosterOffers() { return boosterShop().slots.map((s, i) => ({w: s.w, sold: s.sold, i})); }
+function boosterBundle() { const b = boosterShop().bundle; return b && b.ws.length ? {ws: b.ws, sold: b.sold, price: bundlePrice(), base: bundleBase()} : null; }
 function buyBooster(i) {
   const o = boosterOffers()[i]; if (!o || o.sold) return 'none';
   if (STORY.coins < BOOSTER.price) return 'poor';
   STORY.coins -= BOOSTER.price; dailyState().bShop.slots[i].sold = true; saveDaily(); grantBooster(o.w); return 'ok';
+}
+function buyBundle() {
+  const b = boosterBundle(); if (!b || b.sold) return 'none';
+  if (STORY.coins < b.price) return 'poor';
+  STORY.coins -= b.price; dailyState().bShop.bundle.sold = true; saveDaily(); b.ws.forEach(grantBooster); return 'ok';
 }
 // Einen Booster öffnen: 2 Glitzer, dazu ein dritter Platz mit Glitzer, Vollbild oder Legendär (siehe BOOSTER). Jeder Platz zieht mit 50 % aus fehlenden Karten.
 // Doppelte werden zu Münzen. Neue Varianten werden gleich als Design gewählt, wenn die Karte bisher normal gespielt wurde.
