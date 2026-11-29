@@ -1440,9 +1440,17 @@ function renderCards() {
   const hit = c => !q || [c.n, c.txt, c.badTxt].some(t => t && String(t).toLowerCase().includes(q));
   patch(PCk ? cf.querySelector('.cf-chips') : cf, KFILTERS.map(([k, l]) => `<button type="button" class="chip" data-kf="${k}" aria-pressed="${f === k}">${l}</button>`).join(''));
   const show = k => f === 'alle' || f === k || (f === 'rc' && (k === 'race' || k === 'class')) || (f === 'misc' && ['enh', 'wander', 'oneshot', 'levelup', 'amulet'].includes(k));
-  const all = POOL.map((p, i) => [p.tpl, i]).filter(([c]) => cardOpen(c) && hit(c));
+  // Nur die Karten des gewählten Decks (gehört zum Deck oder liegt gerade drin); „Alle Karten“ zeigt alles Freigeschaltete, etwa für ein eigenes Deck
+  const dk = deckById(DECK.deck), allMode = UI.kscope === 'alle';
+  const inDeck = (p, c) => clampCount(dk.base(p)) > 0 || (DECK.counts[c.n] || 0) > 0;
+  const open = POOL.map((p, i) => [p.tpl, i, p]).filter(([c]) => cardOpen(c));
+  const nDeck = open.filter(([c, , p]) => inDeck(p, c)).length;
+  const all = open.filter(([c, , p]) => hit(c) && (allMode || inDeck(p, c)));
   const sorter = {monster: (a, b) => a.lvl - b.lvl, item: (a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot) || (a.hands || 0) - (b.hands || 0) || a.b - b.b, oneshot: (a, b) => (a.b || 0) - (b.b || 0), enh: (a, b) => a.v - b.v};
-  let html = '';
+  const stackIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="12" height="16" rx="2" /><path d="M5 6.5v12.5a2 2 0 0 0 2 2h9" /></svg>';
+  let html = allMode
+    ? `<div class="kscope all"><span class="ks-ic">${stackIcon}</span><span class="ks-tx"><b>Alle Karten</b><small>${open.length} freigeschaltete Karten aus allen Decks. Mit + nimmst du jede davon in dein Deck.</small></span><button type="button" class="btn" data-kscope="deck">Nur ${esc(dk.name)}</button></div>`
+    : `<button type="button" class="kscope" data-kscope="alle"><span class="ks-ic">${stackIcon}</span><span class="ks-tx"><b>Alle Karten anzeigen</b><small>Hier siehst du die ${nDeck} Karten aus dem ${esc(dk.name)}. Für ein eigenes Deck kannst du aus allen ${open.length} freigeschalteten Karten wählen.</small></span><span class="ks-go" aria-hidden="true">›</span></button>`;
   KGROUPS.forEach(([k, label]) => {
     if (!show(k)) return;
     const cs = all.filter(([c]) => c.k === k).sort(([a], [b]) => (sorter[k] || ((x, y) => x.n.localeCompare(y.n, 'de')))(a, b));
@@ -1453,7 +1461,7 @@ function renderCards() {
       return `<div class="dk${n ? '' : ' off'}">${cardMini(c, {cname: true, size: 'grid', coll: true})}<div class="stp"><button type="button" data-dk="${i}" data-d="-1" aria-label="${esc(c.n)} einmal weniger" ${n ? '' : 'disabled'}>−</button><b>${n}×</b><button type="button" data-dk="${i}" data-d="1" aria-label="${esc(c.n)} einmal mehr" ${n >= DECK_MAX ? 'disabled' : ''}>+</button></div></div>`;
     }).join('');
   });
-  if (!html && q) html = `<p class="cg-none">Keine Karte gefunden für „${esc(UI.kq.trim())}“.</p>`;
+  if (!all.length && q) html += `<p class="cg-none">Keine Karte gefunden für „${esc(UI.kq.trim())}“.</p>`;
   patch($('#card-grid'), html);
 }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'card-q') { UI.kq = e.target.value; renderCards(); } });
@@ -2073,6 +2081,7 @@ document.addEventListener('click', e => {
   if ((el = t.closest('[data-deck]'))) { selectDeck(el.dataset.deck); return; }
   if ((el = t.closest('[data-variant]'))) { selectVariant(el.dataset.variant); return; }
   if ((el = t.closest('[data-dk]'))) { setDeckCount(+el.dataset.dk, +el.dataset.d); Snd.sfx(+el.dataset.d > 0 ? 'deal' : 'tap', .6); return; }
+  if ((el = t.closest('[data-kscope]'))) { UI.kscope = el.dataset.kscope; Snd.sfx('tap', .6); renderCards(); const g = $('#card-grid'), sc = $('#scr-cards .content'); if (g && sc && mq().pc.matches) sc.scrollTop = 0; else if (g && sc) sc.scrollTop = Math.min(sc.scrollTop, $('#deck-panel').offsetHeight + 6); return; }
   if ((el = t.closest('[data-kf]'))) { UI.kfilter = el.dataset.kf; renderCards(); const sc = $('#scr-cards .content'); sc.scrollTop = Math.min(sc.scrollTop, $('#deck-panel').offsetHeight + 6); return; }
   if ((el = t.closest('[data-q]'))) {
     const Q = UI.q, v = el.dataset.q;

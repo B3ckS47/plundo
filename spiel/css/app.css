@@ -3954,3 +3954,16 @@ html.pcnav .toast{top:calc(var(--sat) + 100px)}
 #app.pcg.tbl-urwald .back.door,#app.tbl-urwald .back.door,.pd-bot.tb-urwald .su-deck .back.door,.st-prev.tb-urwald .back.door{background-image:url(../art/ruecken-tuer-urwald.webp)}
 #app.pcg.tbl-urwald .wlog>.wpanel{border-width:30px;border-image:url(../art/regal-w6.webp) 130 fill / 30px stretch}
 .sitems.rg-w6 .si-ware{background-image:url(../art/regalbrett-w6.webp)}
+
+/* Kartenseite: nur das gewählte Deck, Kachel für „Alle Karten“ */
+.kscope{grid-column:1/-1;display:flex;align-items:center;gap:12px;width:100%;margin:2px 0 6px;padding:12px 14px;border-radius:14px;border:1.5px dashed rgba(243,200,115,.55);background:rgba(40,24,12,.72);color:#f3e2bf;text-align:left;font:inherit;cursor:pointer}
+button.kscope:hover{border-color:#f3c873;background:rgba(58,34,16,.85)}
+.kscope.all{border-style:solid;border-color:rgba(243,200,115,.75);cursor:default}
+.kscope .ks-ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:rgba(243,200,115,.14)}
+.kscope .ks-ic svg{width:26px;height:26px;fill:none;stroke:#f3c873;stroke-width:1.8;stroke-linejoin:round}
+.kscope .ks-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.kscope .ks-tx b{font:700 17px var(--display);color:#fff3dc}
+.kscope .ks-tx small{font-size:13.5px;line-height:1.35;color:#d9c4a0}
+.kscope .ks-go{flex:none;font:700 28px/1 var(--display);color:#f3c873}
+.kscope .btn{flex:none;width:auto;min-width:0;margin:0;padding:8px 14px;white-space:nowrap}
+@media (max-width:520px){.kscope.all{flex-wrap:wrap}.kscope.all .btn{flex:1 1 100%}}
