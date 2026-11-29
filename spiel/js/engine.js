@@ -80,7 +80,9 @@ const TR_SWAP = {
   4: {'Topfhelm mit Delle':0,'Topfdeckel-Schild':0,'Gummihuhn mit Quietsch':0,'Schnelle Latschen':0,'Glücksumhang':0,
       'Trank der Tapferkeit':1,'Stinkbombe':0,'Snacks mitgebracht':0},
   5: {'Topfhelm mit Delle':0,'Hörnerhelm':0,'Rostiges Schwert':0,'Gummihuhn mit Quietsch':0,'Stahlkappenstiefel':0,'Lederschürze':0,
-      'Trank der Tapferkeit':1,'Stinkbombe':0,'Nebelpulver':1,'Pizza für alle bestellt':0,'Snacks mitgebracht':0}
+      'Trank der Tapferkeit':1,'Stinkbombe':0,'Nebelpulver':1,'Pizza für alle bestellt':0,'Snacks mitgebracht':0},
+  6: {'Topfhelm mit Delle':0,'Gummihuhn mit Quietsch':0,'Stahlkappenstiefel':0,'Gusseiserne Bratpfanne':0,
+      'Trank der Tapferkeit':1,'Stinkbombe':0,'Snacks mitgebracht':0}
 };
 const trCount = (p, w) => TR_SWAP[w][p.tpl.n] != null ? TR_SWAP[w][p.tpl.n] : p.def;
 // Stückzahl einer Pool-Karte im Keller-Deck
@@ -421,6 +423,15 @@ const ART = {
   "Sonnenmilch-Schleim":"art/monster-sonnenmilch-schleim.webp","Liegen-Reservierer":"art/monster-liegen-reservierer.webp","Eisverkäufer-Yeti":"art/monster-eisverkaeufer-yeti.webp","Muskel-Kokosnuss":"art/monster-muskel-kokosnuss.webp","Kreiselnder Seestern":"art/monster-kreiselnder-seestern.webp","Kung-Fu-Pelikan":"art/monster-kung-fu-pelikan.webp",
   "Windschutz-Wüterich":"art/monster-windschutz-wueterich.webp","Lenkdrachen-Drache":"art/monster-lenkdrachen-drache.webp","Gezeiten-Titan":"art/monster-gezeiten-titan.webp",
   "Inselschildkröte Ilse":"art/monster-inselschildkroete-ilse.webp",
+  "Dino-Ei":"art/monster-dino-ei.webp",
+  "Teer an den Stiefeln":"art/fluch-teer-an-den-stiefeln.webp",
+  "Vulkanasche":"art/fluch-vulkanasche.webp",
+  "Steinzeit-Keule":"art/gegenstand-steinzeit-keule.webp",
+  "Bernstein-Amulett":"art/gegenstand-bernstein-amulett.webp",
+  "Fellmantel":"art/gegenstand-fellmantel.webp",
+  "Knochenhelm":"art/gegenstand-knochenhelm.webp",
+  "Lianen-Seil":"art/einmal-lianen-seil.webp",
+  "Dodo-Lockpfeife":"art/einmal-dodo-lockpfeife.webp",
   "Dodo-Bande":"art/monster-dodo-bande.webp",
   "Urzeit-Mücke im Bernstein":"art/monster-urzeit-muecke-im-bernstein.webp",
   "Raptor mit Rollschuhen":"art/monster-raptor-mit-rollschuhen.webp",
@@ -577,7 +588,10 @@ const STYLES = {
   // Welt 5: auf hoher See
   Walburga: {help:1.6, cheap:true, curse:0.4, intf:0.2, lazy:true, l:'hilft jedem gern und billig, ist aber langsam und mischt sich kaum ein'},
   Pepe: {help:1, curse:1.1, intf:1.1, mimic:true, l:'macht nach: verflucht, wen zuletzt ein Fluch traf, und hilft gern, wenn gerade jemand geholfen hat'},
-  Sardella: {help:1, curse:0.9, intf:1.2, greedy:true, maps:true, l:'gierig: hilft nur gegen fast alle Schätze und sammelt Schatzkarten'}
+  Sardella: {help:1, curse:0.9, intf:1.2, greedy:true, maps:true, l:'gierig: hilft nur gegen fast alle Schätze und sammelt Schatzkarten'},
+  // Welt 6: Ilses Urwald
+  Bodo: {help:1.8, cheap:true, curse:0.3, intf:0.5, l:'übereifriger Knappe: hilft jedem sofort und billig, verflucht kaum'},
+  Rex: {help:0.6, curse:1.2, intf:1.5, seek:0.5, l:'wild: sucht oft Ärger und mischt sich ständig ein'}
 };
 // Spielweisen für zufällige Gegner im freien Spiel
 const BOT_STYLES = [
@@ -646,30 +660,57 @@ function ruleOnce(key,t){ if(UI.seen[key]) return; UI.seen[key]=true; rule(t); }
 /* ================= Decks ================= */
 function mk(def, deck){ return Object.assign({uid:UID++, deck}, def); }
 // Kartenpool: jede Karte einmal als Vorlage, mit empfohlener Stückzahl
-/* Welt 6 (Ilses Urwald): nur im Urwald-Deck. Eigene Regel (Ilse taucht ab) und Merkmal Feuer folgen mit dem Einbau der Welt.
-   Bis dahin nutzen die Monster nur Regeln, die es schon gibt. */
+/* Welt 6 (Ilses Urwald): nur im Urwald-Deck. urzeit und feuer = Monster-Merkmale. Sonderregel: Ilse taucht ab
+   (Runde 1 und 2 oben, Runde 3 abgetaucht usw.): oben Feuer +2; abgetaucht Weglaufen −1, Meer +3, Feuer −3. */
 const MONSTERS_W6 = [
-  {n:'Dodo-Bande',lvl:1,tr:1,x:2,run:1,bad:{t:'hand',n:1},txt:'Immer zu dritt und fällt auf jeden Trick herein: Weglaufen +1.',badTxt:'Sie trampeln über deine Karten: Wirf 1 zufällige Handkarte ab.'},
-  {n:'Urzeit-Mücke im Bernstein',lvl:1,tr:1,undead:true,bad:{t:'lvl',n:1},txt:'Untot. Seit Millionen Jahren tot, sticht aber trotzdem.',badTxt:'Verliere 1 Stufe.'},
-  {n:'Raptor mit Rollschuhen',lvl:2,tr:1,run:-2,bad:{t:'slot',s:'schuhe'},txt:'Rasend schnell: Weglaufen −2.',badTxt:'Er will deine Schuhe für die nächste Runde: Verliere dein Schuhwerk.'},
+  {n:'Dodo-Bande',urzeit:true,lvl:1,tr:1,x:2,run:1,bad:{t:'hand',n:1},txt:'Immer zu dritt und fällt auf jeden Trick herein: Weglaufen +1.',badTxt:'Sie trampeln über deine Karten: Wirf 1 zufällige Handkarte ab.'},
+  {n:'Urzeit-Mücke im Bernstein',urzeit:true,lvl:1,tr:1,undead:true,bad:{t:'lvl',n:1},txt:'Untot. Seit Millionen Jahren tot, sticht aber trotzdem.',badTxt:'Verliere 1 Stufe.'},
+  {n:'Raptor mit Rollschuhen',urzeit:true,lvl:2,tr:1,run:-2,bad:{t:'slot',s:'schuhe'},txt:'Rasend schnell: Weglaufen −2.',badTxt:'Er will deine Schuhe für die nächste Runde: Verliere dein Schuhwerk.'},
   {n:'Junger Rentner-Ritter',lvl:2,tr:1,vs:{cls:'krieger',val:2},bad:{t:'hand',n:1},txt:'Noch Knappe, die Rüstung drei Nummern zu groß. Will es jedem Krieger beweisen: +2 gegen Krieger.',badTxt:'Er hält dir einen langen Vortrag: Wirf 1 zufällige Handkarte ab.'},
-  {n:'Flugsaurier-Paketdienst',lvl:3,tr:1,bad:{t:'slot',s:'kopf'},txt:'Liefert Steine aus der Luft, nie an die richtige Adresse.',badTxt:'Ein Paket landet auf deinem Kopf: Verliere deine Kopfbedeckung.'},
-  {n:'Riesenlibelle mit Brille',lvl:3,tr:1,vs:{cls:'dieb',val:2},bad:{t:'cheap'},txt:'Sieht mit der Brille jeden Taschendieb: +2 gegen Diebe.',badTxt:'Sie nimmt deinen billigsten Gegenstand genauer unter die Lupe und behält ihn.'},
-  {n:'Diplodocus-Knötchen',lvl:4,tr:1,vs:{race:'halbling',val:2},bad:{t:'lvl',n:1},txt:'Noch zu klein für die guten Früchte und darum schlecht gelaunt. Neidisch auf alle, die klettern können: +2 gegen Kobolde.',badTxt:'Er tritt dir vor Wut auf den Fuß: Verliere 1 Stufe.'},
-  {n:'Riesenfaultier',lvl:4,tr:1,run:5,bad:{t:'lvl',n:1},txt:'So langsam, dass Weglaufen fast immer klappt: Weglaufen +5.',badTxt:'Es schläft auf dir ein: Verliere 1 Stufe.'},
-  {n:'Glyptodon-Panzerfahrer',lvl:5,tr:1,vs:{race:'zwerg',val:3},bad:{t:'slot',s:'ruestung'},txt:'Ein Panzer auf dem Panzer. Zwerge kommen mit ihren Äxten nicht durch: +3 gegen Zwerge.',badTxt:'Er rollt über dich drüber: Verliere deine Rüstung.'},
+  {n:'Flugsaurier-Paketdienst',urzeit:true,lvl:3,tr:1,bad:{t:'slot',s:'kopf'},txt:'Liefert Steine aus der Luft, nie an die richtige Adresse.',badTxt:'Ein Paket landet auf deinem Kopf: Verliere deine Kopfbedeckung.'},
+  {n:'Riesenlibelle mit Brille',urzeit:true,lvl:3,tr:1,vs:{cls:'dieb',val:2},bad:{t:'cheap'},txt:'Sieht mit der Brille jeden Taschendieb: +2 gegen Diebe.',badTxt:'Sie nimmt deinen billigsten Gegenstand genauer unter die Lupe und behält ihn.'},
+  {n:'Diplodocus-Knötchen',urzeit:true,lvl:4,tr:1,vs:{race:'halbling',val:2},bad:{t:'lvl',n:1},txt:'Noch zu klein für die guten Früchte und darum schlecht gelaunt. Neidisch auf alle, die klettern können: +2 gegen Kobolde.',badTxt:'Er tritt dir vor Wut auf den Fuß: Verliere 1 Stufe.'},
+  {n:'Riesenfaultier',urzeit:true,lvl:4,tr:1,run:5,bad:{t:'lvl',n:1},txt:'So langsam, dass Weglaufen fast immer klappt: Weglaufen +5.',badTxt:'Es schläft auf dir ein: Verliere 1 Stufe.'},
+  {n:'Glyptodon-Panzerfahrer',urzeit:true,lvl:5,tr:1,vs:{race:'zwerg',val:3},bad:{t:'slot',s:'ruestung'},txt:'Ein Panzer auf dem Panzer. Zwerge kommen mit ihren Äxten nicht durch: +3 gegen Zwerge.',badTxt:'Er rollt über dich drüber: Verliere deine Rüstung.'},
   {n:'Fleischfressende Riesenpflanze',lvl:5,tr:1,run:-2,bad:{t:'hand',n:2},txt:'Lockt mit süßem Duft: Weglaufen −2.',badTxt:'Sie verdaut deine Karten: Wirf 2 zufällige Handkarten ab.'},
   {n:'Panzer-Putz-Goblins',lvl:6,tr:2,run:-1,bad:{t:'cheap',n:2},txt:'Verehren Ilse wie eine Göttin und jagen jeden, der den Urwald schmutzig macht: Weglaufen −1.',badTxt:'Sie schrubben dir deine 2 billigsten Gegenstände weg.'},
-  {n:'Lava-Lurch',lvl:6,tr:2,bad:{t:'hands'},txt:'Feuer. Grummels Haustier aus dem Panzerberg.',badTxt:'Er verbrennt dir die Finger: Verliere alles, was du in den Händen hältst.'},
-  {n:'Mammut im Wollpulli',lvl:7,tr:2,run:-1,bad:{t:'lvl',n:1},txt:'Von Oma gestrickt, kratzt fürchterlich und macht schlechte Laune: Weglaufen −1.',badTxt:'Es umarmt dich mit dem kratzigen Pulli: Verliere 1 Stufe.'},
-  {n:'Triceratops-Türsteher',lvl:7,tr:2,vs:{cls:'zauberer',val:3},bad:{t:'lvl',n:1},txt:'„Du kommst hier nicht rein.“ Auf Zaubertricks fällt er nicht herein: +3 gegen Zauberer.',badTxt:'Verliere 1 Stufe.'},
-  {n:'Höhlenbär im Winterschlaf',lvl:8,tr:2,noHelp:true,bad:{t:'lvl',n:2},txt:'Wer ihn weckt, hat ein Problem: Niemand darf helfen.',badTxt:'Verliere 2 Stufen.'},
-  {n:'Stegosaurus mit Kakteenrücken',lvl:9,tr:2,puff:3,bad:{t:'hand',n:2},txt:'Kuscheln verboten: +3, wenn dir jemand hilft.',badTxt:'Du greifst in die Stacheln: Wirf 2 zufällige Handkarten ab.'},
-  {n:'Säbelzahntiger mit Zahnspange',lvl:10,tr:3,vs:{race:'elf',val:3},bad:{t:'lvl',n:2},txt:'Lispelt beim Brüllen, ist aber trotzdem gefährlich: +3 gegen Elfen.',badTxt:'Verliere 2 Stufen.'},
-  {n:'T-Rex mit kurzen Armen',lvl:12,tr:3,np:3,bad:{t:'lvl',n:2},txt:'Kommt an keinen Gegenstand heran und wird darum nur noch wütender. Verfolgt niemanden bis Stufe 3.',badTxt:'Verliere 2 Stufen.'},
+  {n:'Lava-Lurch',feuer:true,lvl:6,tr:2,bad:{t:'hands'},txt:'Grummels Haustier aus dem Panzerberg.',badTxt:'Er verbrennt dir die Finger: Verliere alles, was du in den Händen hältst.'},
+  {n:'Mammut im Wollpulli',urzeit:true,lvl:7,tr:2,run:-1,bad:{t:'lvl',n:1},txt:'Von Oma gestrickt, kratzt fürchterlich und macht schlechte Laune: Weglaufen −1.',badTxt:'Es umarmt dich mit dem kratzigen Pulli: Verliere 1 Stufe.'},
+  {n:'Triceratops-Türsteher',urzeit:true,lvl:7,tr:2,vs:{cls:'zauberer',val:3},bad:{t:'lvl',n:1},txt:'„Du kommst hier nicht rein.“ Auf Zaubertricks fällt er nicht herein: +3 gegen Zauberer.',badTxt:'Verliere 1 Stufe.'},
+  {n:'Höhlenbär im Winterschlaf',urzeit:true,lvl:8,tr:2,noHelp:true,bad:{t:'lvl',n:2},txt:'Wer ihn weckt, hat ein Problem: Niemand darf helfen.',badTxt:'Verliere 2 Stufen.'},
+  {n:'Stegosaurus mit Kakteenrücken',urzeit:true,lvl:9,tr:2,puff:3,bad:{t:'hand',n:2},txt:'Kuscheln verboten: +3, wenn dir jemand hilft.',badTxt:'Du greifst in die Stacheln: Wirf 2 zufällige Handkarten ab.'},
+  {n:'Säbelzahntiger mit Zahnspange',urzeit:true,lvl:10,tr:3,vs:{race:'elf',val:3},bad:{t:'lvl',n:2},txt:'Lispelt beim Brüllen, ist aber trotzdem gefährlich: +3 gegen Elfen.',badTxt:'Verliere 2 Stufen.'},
+  {n:'T-Rex mit kurzen Armen',urzeit:true,lvl:12,tr:3,np:3,bad:{t:'lvl',n:2},txt:'Kommt an keinen Gegenstand heran und wird darum nur noch wütender. Verfolgt niemanden bis Stufe 3.',badTxt:'Verliere 2 Stufen.'},
   {n:'Bernstein-Golem',lvl:14,tr:3,np:4,bad:{t:'multi',l:[{t:'best'},{t:'lvl',n:1}]},txt:'Aus versteinertem Harz, in seinem Bauch stecken Insekten, ein Mini-Dino und verlorene Sachen. Verfolgt niemanden bis Stufe 4.',badTxt:'Er schließt deinen besten Gegenstand für immer ein und du verlierst 1 Stufe.'},
-  {n:'Glutgnom Grummel',lvl:16,tr:4,up:2,np:5,bad:{t:'death'},txt:'Feuer. Herrscht im Panzerberg und brennt Ilse wie Sodbrennen. Bringt 2 Stufen. Verfolgt niemanden bis Stufe 5.',badTxt:'Er grillt dich: Du bist tot.'}
+  {n:'Glutgnom Grummel',feuer:true,lvl:16,tr:4,up:2,np:5,bad:{t:'death'},txt:'Herrscht im Panzerberg und brennt Ilse wie Sodbrennen. Bringt 2 Stufen. Verfolgt niemanden bis Stufe 5.',badTxt:'Er grillt dich: Du bist tot.'}
 ].map(m=>Object.assign({w:6},m));
+// Dino-Ei: Türkarte. Kommt sie in einen Kampf, schlüpft per Würfel ein Dino (frisch geschlüpft −2)
+const EGG_DINOS = ['Raptor mit Rollschuhen','Flugsaurier-Paketdienst','Diplodocus-Knötchen','Triceratops-Türsteher','Stegosaurus mit Kakteenrücken','T-Rex mit kurzen Armen'];
+const EGG_W6 = {n:'Dino-Ei',w:6,egg:true,urzeit:true,lvl:6,tr:2,bad:{t:'lvl',n:1},txt:'Es knackt schon. Was drin steckt, weiß niemand.',badTxt:'Wie beim geschlüpften Dino.'};
+const CURSES_W6 = [
+  {n:'Teer an den Stiefeln',w:6,x:2,eff:{t:'tar'},txt:'Bleibt, bis du einen Kampf gewinnst: So lange Weglaufen −1.',flv:'Schmatz. Schmatz. Schmatz.'},
+  {n:'Vulkanasche',w:6,eff:{t:'slot',s:'kopf'},txt:'Verliere deine Kopfbedeckung.'}
+];
+const ITEMS_W6 = [
+  {n:'Steinzeit-Keule',w:6,slot:'hand',hands:2,b:3,g:400,urzb:5},
+  {n:'Bernstein-Amulett',w:6,slot:'none',b:1,g:300,diveRun:1,flv:'Mit einer Urzeit-Mücke drin, die schon alles gesehen hat.'},
+  {n:'Fellmantel',w:6,slot:'ruestung',b:2,g:400,diveDry:true,flv:'Warm, wasserdicht und riecht nur ein bisschen nach Mammut.'},
+  {n:'Knochenhelm',w:6,slot:'kopf',b:2,g:300}
+];
+const ONESHOTS_W6 = [
+  {n:'Lianen-Seil',w:6,escape:true,g:200,txt:'Beim Weglaufen statt zu würfeln: Du schwingst dich davon und entkommst automatisch, vor allen Monstern des Kampfes.'},
+  {n:'Dodo-Lockpfeife',w:6,x:2,b:5,g:200,pOnly:true,txt:'+5 für die kämpfende Seite: Das Monster läuft lieber dem Pfeifen hinterher. Nur für die kämpfende Seite.'}
+];
+// Was aus dem Grunddeck mit in den Urwald darf (Name -> Stückzahl); Schätze kommen fast alle mit
+const URWALD_GRUND = {'Pechsträhne':1,'Windböe':1,'Rost':1,'Identitätskrise':1,'Taschendieb-Gnom':1};
+function urwaldCount(p){ if(p.tpl.w===6) return p.wdef; if(p.tpl.w) return 0; if(p.deck==='tr') return trCount(p,6); if(p.tpl.k==='monster'||p.tpl.k==='curse') return URWALD_GRUND[p.tpl.n]||0; return p.def; }
+// Ilse taucht ab: null ohne Urwaldkarten, sonst 'oben' oder 'ab' (jede dritte Runde)
+function diveNow(){ if(!S || !S.dive) return null; return S.turn%3===0 ? 'ab' : 'oben'; }
+const isAb = () => diveNow()==='ab';
+const isOben = () => diveNow()==='oben';
+const diveRunMod = p => !isAb() ? 0 : (p.eq.some(i=>i.diveDry && usable(p,i)) ? 0 : -1) + p.eq.reduce((s,i)=>s+(i.diveRun && usable(p,i) ? i.diveRun : 0),0);
+// Hitze und Wasser je nach Ilses Stand
+const diveMonMod = c => (c.feuer ? (isOben() ? 2 : isAb() ? -3 : 0) : 0) + (c.meer && isAb() ? 3 : 0);
 function cardPool(){
   const P=[], add=(tpl,deck,def)=>P.push({tpl,deck,def});
   MONSTERS.forEach(m=>add(Object.assign({k:'monster'},m),'door',m.x||1));
@@ -706,6 +747,10 @@ function cardPool(){
   ONESHOTS_W5.forEach(o=>addW(Object.assign({k:'oneshot'},o),'tr',o.x||1));
   LEVELUPS_W5.forEach(n=>addW({k:'levelup',n,w:5,txt:'Steige 1 Stufe auf. Im eigenen Zug außerhalb von Kämpfen, nicht für Stufe 10.'},'tr',1));
   MONSTERS_W6.forEach(m=>addW(Object.assign({k:'monster'},m),'door',m.x||1));
+  addW(Object.assign({k:'monster'},EGG_W6),'door',2);
+  CURSES_W6.forEach(c=>addW(Object.assign({k:'curse'},c),'door',c.x||1));
+  ITEMS_W6.forEach(i=>addW(Object.assign({k:'item',hands:i.slot==='hand'?(i.hands||1):0},i),'tr',i.x||1));
+  ONESHOTS_W6.forEach(o=>addW(Object.assign({k:'oneshot'},o),'tr',o.x||1));
   return P;
 }
 // Stückzahlen pro Kartenname; null = Empfehlung. Wird von der Oberfläche vor einem neuen Spiel gesetzt.
@@ -749,7 +794,7 @@ function drawTr(){
   if(!S.tr.length){ if(!S.trDisc.length) return null; S.tr=shuffle(S.trDisc); S.trDisc=[]; log('Der Schatzstapel ist leer. Die Ablage wird neu gemischt.','sys'); }
   return S.tr.pop();
 }
-function discard(c){ if(!c) return; (c.deck==='door' ? S.doorDisc : S.trDisc).push(c); }
+function discard(c){ if(!c) return; if(c.eggOf) c=c.eggOf; (c.deck==='door' ? S.doorDisc : S.trDisc).push(c); }
 function take(p,c){ const u=c.uid; p.hand=p.hand.filter(x=>x.uid!==u); p.eq=p.eq.filter(x=>x.uid!==u); p.pack=p.pack.filter(x=>x.uid!==u); }
 
 /* ================= Werte ================= */
@@ -760,7 +805,7 @@ function usable(p,it){
 function reqName(it){ if(!it.req) return ''; return it.req.cls ? CLASSES[it.req.cls].n : RACES[it.req.race].n; }
 function itemBonus(p){ return p.eq.filter(i=>usable(p,i)).reduce((s,i)=>s+(i.b||0),0); }
 function power(p){ return p.lvl + itemBonus(p); }
-function runBonus(p){ let b=0; const fl=isFlut(); p.eq.forEach(i=>{ if(i.run && usable(p,i)) b+=i.run; if(fl && i.flutRun && usable(p,i)) b+=i.flutRun; }); if(fl) b+=1; if(p.sand) b-=2; return b; }
+function runBonus(p){ let b=0; const fl=isFlut(); p.eq.forEach(i=>{ if(i.run && usable(p,i)) b+=i.run; if(fl && i.flutRun && usable(p,i)) b+=i.flutRun; }); if(fl) b+=1; if(p.sand) b-=2; if(p.tar) b-=1; b+=diveRunMod(p); return b; }
 function handsUsed(p){ return p.eq.filter(i=>i.slot==='hand').reduce((s,i)=>s+(i.hands||1),0); }
 function canEquip(p,c){
   if(c.k!=='item') return {ok:false, why:'Das ist kein Gegenstand.'};
@@ -859,7 +904,7 @@ function sideStrength(C){
   const parts=[{l:`${f.human?'Deine':f.name+'s'} Stufe`,v:f.lvl,keep:true},{l:`${f.human?'Deine':f.name+'s'} Gegenstände`,v:itemBonus(f)}];
   if(C.h!=null){ const h=P(C.h); s+=power(h); parts.push({l:`Helfer: ${h.human?'du':h.name} (Stufe ${h.lvl} + Gegenst.)`,v:power(h)}); }
   const sides=[f, C.h!=null?P(C.h):null];
-  [['und','undead','gegen Untote'],['pilzb','pilz','gegen Pilze'],['meerb','meer','gegen Meeresmonster'],['piratb','pirat','gegen Piraten'],['tiefb','tiefsee','gegen Tiefseemonster']].forEach(([k,tag,l])=>{ if(C.mons.some(m=>m.c[tag])) sides.forEach(q=>q && q.eq.forEach(i=>{ if(i[k] && usable(q,i)){ const v=i[k]-(i.b||0); s+=v; parts.push({l:`${i.n} ${l}`,v}); } })); });
+  [['und','undead','gegen Untote'],['pilzb','pilz','gegen Pilze'],['meerb','meer','gegen Meeresmonster'],['piratb','pirat','gegen Piraten'],['tiefb','tiefsee','gegen Tiefseemonster'],['urzb','urzeit','gegen Urzeit-Monster']].forEach(([k,tag,l])=>{ if(C.mons.some(m=>m.c[tag])) sides.forEach(q=>q && q.eq.forEach(i=>{ if(i[k] && usable(q,i)){ const v=i[k]-(i.b||0); s+=v; parts.push({l:`${i.n} ${l}`,v}); } })); });
   sides.forEach(q=>{ if(q && q.spore){ s-=q.spore; parts.push({l:`Sporenwolke (${q.human?'du':q.name})`,v:-q.spore}); } });
   sides.forEach(q=>{ if(q && q.sun){ s-=1; parts.push({l:`Sonnenbrand (${q.human?'du':q.name})`,v:-1}); } });
   if(hasCls(f,'krieger') && C.h==null){ s+=3; parts.push({l:'Krieger: allein stark',v:3}); }
@@ -876,6 +921,7 @@ function monStrength(C){
     if(isFlut() && m.c.meer){ v+=3; parts.push({l:'Flut (Meer)',v:3}); }
     if(m.c.puff && C.h!=null){ v+=m.c.puff; parts.push({l:'Bläst sich auf (Helfer da)',v:m.c.puff}); }
     if(isFlut() && m.c.soft){ v-=m.c.soft; parts.push({l:'Flut weicht ihn auf',v:-m.c.soft}); }
+    const dm=diveMonMod(m.c); if(dm){ v+=dm; parts.push({l: m.c.feuer ? (dm>0 ? 'Ilse oben: der Panzerberg qualmt' : 'Ilse abgetaucht: die Lava zischt aus') : 'Ilse abgetaucht (Meer)',v:dm}); }
     s+=v;
   });
   C.mB.forEach(b=>{ s+=b.v; parts.push(b); });
@@ -947,6 +993,8 @@ function newGame(allBots){
   names.forEach((n,i)=>{ const p=newPlayer(i+1,n,false); if(roster){ p.face=roster[i].face; p.style=roster[i].style; } S.players.push(p); });
   if(sc && sc.boss) placeBoss(sc.boss, sc.bossLvl);
   S.tides = !!(sc && sc.tides) || [...S.door,...S.tr].some(c=>c.w===4); S.spring = !!(sc && sc.spring);
+  S.dive = !!(sc && sc.dive) || [...S.door,...S.tr].some(c=>c.w===6);
+  if(S.dive) log('Ilse schwimmt mit euch übers Meer: Runde 1 und 2 bleibt sie oben, in Runde 3 taucht sie ab, und so weiter.','sys');
   if(S.tides) log(S.spring ? 'Springflut: In dieser Partie ist jede Runde Flut. Meeresmonster +3, Weglaufen +1.' : 'Am Strand wechseln Ebbe und Flut mit jeder Runde. Runde 1 ist Ebbe.','sys');
   S.players.forEach(p=>{
     if(p.id===0 && sc && sc.start) applyStart(p, sc.start);
@@ -1083,6 +1131,7 @@ async function gameLoop(t){
     up.forEach(q=>{ if(q.sand){ q.sand=0; log(`${nm(q)} ${V(q,'schüttelst','schüttelt')} den Sand aus der Badehose.`,'good'); } });
     if(S.winner!=null || t!==TOKEN) break;
     S.cur=(S.cur+1)%S.players.length;
+    if(S.cur===0 && S.dive){ const ab=(S.turn+1)%3===0, was=S.turn%3===0; if(ab || was){ log(ab ? `Runde ${S.turn+1}: Ilse taucht ab! Weglaufen −1, Meeresmonster +3, Feuer-Monster −3.` : `Runde ${S.turn+1}: Ilse taucht wieder auf. Feuer-Monster +2.`,'sys'); fx('dive',{ab}); ruleOnce('dive','Ilse taucht ab: Zwei Runden schwimmt sie oben (Feuer-Monster +2), jede dritte Runde taucht sie ab: Weglaufen −1, Meeresmonster +3, Feuer-Monster −3.'); } }
     if(S.cur===0){ S.turn++; if(S.tides && !S.spring){ const fl=isFlut(); log(fl ? `Runde ${S.turn}: Die Flut kommt! Meeresmonster +3, Weglaufen +1.` : `Runde ${S.turn}: Ebbe. Das Watt liegt frei: Wer den Raum durchsucht, zieht einen Schatz.`,'sys'); fx('tide',{flut:fl}); ruleOnce('tide','Ebbe und Flut: Bei Flut haben Meeresmonster +3 und Weglaufen klappt mit +1. Bei Ebbe bringt „Raum durchsuchen“ einen Schatz statt einer Türkarte.'); } }
     if(S.turn>400){ log('Abbruch nach 400 Runden.','sys'); break; }
   }
@@ -1201,6 +1250,8 @@ function hintStart(p){
   if(p.spore) h.push(`Die Sporenwolke kostet dich −${p.spore} in jedem Kampf, bis du einen gewinnst.`);
   if(p.sun) h.push(p.hand.some(c=>c.cream) ? 'Du hast Sonnenbrand und Sonnencreme auf der Hand: Creme dich ein, dann hilft dir auch wieder jemand.' : 'Mit Sonnenbrand hast du −1 in jedem Kampf, und niemand hilft dir, bis du einen Kampf gewinnst.');
   if(p.sand) h.push('Sand in der Badehose: Weglaufen −2, bis du eine Stufe aufsteigst.');
+  if(p.tar) h.push('Teer an den Stiefeln: Weglaufen −1, bis du einen Kampf gewinnst.');
+  if(S.dive) h.push(isAb() ? 'Ilse ist abgetaucht: Weglaufen −1, Meeresmonster +3, Feuer-Monster −3.' : 'Ilse schwimmt oben: Feuer-Monster haben +2. Jede dritte Runde taucht sie ab.');
   if(S.tides) h.push(isFlut() ? 'Es ist Flut: Meeresmonster haben +3, dafür klappt Weglaufen mit +1.' : 'Es ist Ebbe: Meeresmonster sind normal stark, und „Raum durchsuchen“ bringt einen Schatz.');
   if(!h.length) h.push('Alles bereit. Deine Kampfstärke: '+power(p)+'.');
   return h;
@@ -1281,6 +1332,7 @@ function curseHits(t,c){
   if(e.t==='spore') return (t.spore||0)<2;
   if(e.t==='sun') return !t.sun && !hasShade(t);
   if(e.t==='sand') return !t.sand;
+  if(e.t==='tar') return !t.tar;
   if(e.t==='seegang') return true;
   return true;
 }
@@ -1299,7 +1351,7 @@ function pickCurseTarget(p,c){
 }
 function botTroubleChoice(p){
   if(styleOf(p).lazy && Math.random()<0.65) return null;
-  const fl=isFlut(), eff=c=>c.lvl + (c.vs && ((c.vs.race && hasRace(p,c.vs.race)) || (c.vs.cls && hasCls(p,c.vs.cls)))?c.vs.val:0) + (fl && c.meer?3:0) - (fl && c.soft?c.soft:0);
+  const fl=isFlut(), eff=c=>c.lvl + (c.vs && ((c.vs.race && hasRace(p,c.vs.race)) || (c.vs.cls && hasCls(p,c.vs.cls)))?c.vs.val:0) + (fl && c.meer?3:0) - (fl && c.soft?c.soft:0) + diveMonMod(c) + (c.egg?3:0);
   const ms=p.hand.filter(c=>c.k==='monster' && power(p) - (p.spore||0) - (p.sun?1:0) > eff(c) + (styleOf(p).cautious?4:2));
   return ms.sort((a,b)=>b.lvl-a.lvl)[0]||null;
 }
@@ -1338,9 +1390,23 @@ async function botTurn(p){
   await sleep(spd(0.6));
 }
 
+// Wie Fluchtkarten klingen (Nebelpulver ist der Standard)
+const ESC_VERB = {'Kompass':'folgt dem Kompass','Lianen-Seil':'schwingt sich am Lianen-Seil davon'};
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const ESC_ACC = {'Kompass':'den Kompass','Lianen-Seil':'das Lianen-Seil'};
+const ESC_ME = {'Kompass':'Der Kompass zeigt dir den Weg:','Lianen-Seil':'Du packst das Lianen-Seil und schwingst dich davon:'};
 /* ================= Kampf ================= */
+// Dino-Ei: Würfel bestimmt den Dino; die Karte selbst bleibt das Ei (beim Ablegen kommt das Ei auf den Stapel)
+function hatch(c){
+  if(!c || !c.egg) return {c, enh:[]};
+  const roll=1+rnd(6), tpl=MONSTERS_W6.find(m=>m.n===EGG_DINOS[roll-1]);
+  const d=Object.assign({k:'monster',deck:'door'}, tpl, {uid:c.uid, eggOf:c});
+  log(`Das Dino-Ei knackt! Der Würfel zeigt ${roll}: <b>${d.n}</b> schlüpft, frisch geschlüpft −2.`,'sys');
+  fx('roll',{v:roll}); ruleOnce('egg','Dino-Ei: Kommt es in einen Kampf, entscheidet der Würfel, welcher Dino schlüpft. Frisch geschlüpft hat er −2.');
+  return {c:d, enh:[{n:'Frisch geschlüpft',v:-2,virt:true}]};
+}
 async function combat(fid, cards, preEnh){
-  const C=S.combat={f:fid, h:null, deal:0, mons:cards.map((c,i)=>({c,enh: i===0 && preEnh ? preEnh : []})), pB:[], mB:[], used:[], berserk:0, turning:0, stabbed:{}, intf:{}, asked:{}, played:{}, counter:false, resolved:false, hchg:false};
+  const C=S.combat={f:fid, h:null, deal:0, mons:cards.map((c,i)=>{ const h=hatch(c); if(i===0 && preEnh) h.enh=h.enh.concat(preEnh); return h; }), pB:[], mB:[], used:[], berserk:0, turning:0, stabbed:{}, intf:{}, asked:{}, played:{}, counter:false, resolved:false, hchg:false};
   const f=P(fid);
   log(`Kampf: ${nm(f)} gegen <b>${monNames(C)}</b> (Stufe ${C.mons[0].c.lvl}).`);
   if(f.chill){ C.pB.push({l:`Kellerkälte (${nm(f)})`,v:-f.chill}); log(`Kellerkälte: ${nm(f)} ${V(f,'zitterst','zittert')} und ${V(f,'kämpfst','kämpft')} mit −${f.chill}.`,'bad'); f.chill=0; }
@@ -1349,13 +1415,13 @@ async function combat(fid, cards, preEnh){
   if(f.human) await humanFight(C); else await botFight(C);
   C.resolved=true;
   const r=evalCombat(C);
-  if(r.win) [f, C.h!=null?P(C.h):null].forEach(q=>{ if(q && q.spore){ q.spore=0; log(`Die Sporenwolke um ${nmA(q)} verzieht sich.`,'good'); } if(q && q.sun){ q.sun=0; log(`Der Sonnenbrand ${loc(q)?'auf deiner Haut':'von '+q.name} klingt ab.`,'good'); } });
+  if(r.win) [f, C.h!=null?P(C.h):null].forEach(q=>{ if(q && q.spore){ q.spore=0; log(`Die Sporenwolke um ${nmA(q)} verzieht sich.`,'good'); } if(q && q.sun){ q.sun=0; log(`Der Sonnenbrand ${loc(q)?'auf deiner Haut':'von '+q.name} klingt ab.`,'good'); } if(q && q.tar){ q.tar=0; log(`${loc(q)?'Deine Stiefel sind':'Die Stiefel von '+q.name+' sind'} den Teer wieder los.`,'good'); } });
   if(SCN && SCN.fight){
     S.stats.fightWon=r.win;
     if(r.win){ fx('win',{p:f, mine:true}); log(`Du besiegst ${monNames(C)}! Rätsel gelöst.`,'good'); }
     else { fx('lose',{p:f, mine:true}); log(`${monNames(C)} ist zu stark. Versuch es noch einmal.`,'bad'); }
-  } else if(r.win) await winCombat(C); else await loseCombat(C);
-  C.mons.forEach(m=>{ discard(m.c); m.enh.forEach(discard); });
+  } else if(r.win){ if(f.human || (C.h!=null && P(C.h).human)) C.mons.forEach(m=>{ (S.stats.beat=S.stats.beat||[]).push(m.c.n); if(m.c.eggOf) S.stats.beat.push('Dino-Ei'); }); await winCombat(C); } else await loseCombat(C);
+  C.mons.forEach(m=>{ discard(m.c); m.enh.forEach(e=>{ if(!e.virt) discard(e); }); });
   C.used.forEach(discard);
   await sleep(spd(0.5));
   UI.roll=null;
@@ -1611,13 +1677,13 @@ function botPlayAgainst(b,C,threat){
   fx('interfere',{by:b, kind:pick.kind});
   if(pick.kind==='enh'){ take(b,pick.c); const m=strongestMon(C); m.enh.push(pick.c); C.played[pick.c.uid]=b.id; log(`${b.name} spielt „${pick.c.n}“ (${sign(pick.c.v)}) auf ${m.c.n}!`,'bad'); ruleOnce('enh','Launen darf jeder in jeden Kampf spielen. Sie verändern auch die Zahl der Schätze.'); }
   else if(pick.kind==='os'){ take(b,pick.c); C.used.push(pick.c); C.mB.push({l:`${pick.c.n} (von ${b.name})`,v:pick.v,by:b.id}); log(`${b.name} setzt ${pick.c.n} für das Monster ein (+${pick.v})!`,'bad'); ruleOnce('osmon','Einmal-Gegenstände dürfen auch für das Monster gespielt werden, direkt von der Hand.'); }
-  else if(pick.kind==='wander'){ take(b,pick.c); take(b,pick.m); discard(pick.c); C.mons.push({c:pick.m,enh:[]}); log(`${b.name} spielt „Hinterhalt“: <b>${pick.m.n}</b> (Stufe ${pick.m.lvl}) mischt mit!`,'bad'); ruleOnce('wander','Bei mehreren Monstern zählen alle zusammen. Bei einer Niederlage wird vor jedem einzeln weggelaufen.'); }
+  else if(pick.kind==='wander'){ take(b,pick.c); take(b,pick.m); discard(pick.c); const hm=hatch(pick.m); C.mons.push(hm); log(`${b.name} spielt „Hinterhalt“: <b>${hm.c.n}</b> (Stufe ${hm.c.lvl}) mischt mit!`,'bad'); ruleOnce('wander','Bei mehreren Monstern zählen alle zusammen. Bei einer Niederlage wird vor jedem einzeln weggelaufen.'); }
   else if(pick.kind==='stab'){ const c=b.hand.slice().sort((x,y)=>keepValue(b,x)-keepValue(b,y))[0]; take(b,c); discard(c); C.stabbed[b.id]=true; C.pB.push({l:`${b.name} fällt in den Rücken (Dieb)`,v:-2}); log(`${b.name} fällt ${nmD(f)} als Dieb in den Rücken: −2!`,'bad'); }
   return true;
 }
 async function winCombat(C){
   const f=P(C.f), h=C.h!=null?P(C.h):null, lv=levelsGained(C);
-  if(f.human){ track('win'); if(C.mons.some(m=>m.c.lvl>=10)) track('big'); ['undead','nager','pilz','meer','pirat'].forEach(t=>{ if(C.mons.some(m=>m.c[t])) track(t); }); if(isFlut() && C.mons.some(m=>m.c.meer)) stat('meerflut'); }
+  if(f.human){ track('win'); if(C.mons.some(m=>m.c.lvl>=10)) track('big'); ['undead','nager','pilz','meer','pirat','urzeit','feuer'].forEach(t=>{ if(C.mons.some(m=>m.c[t])) track(t); }); if(isFlut() && C.mons.some(m=>m.c.meer)) stat('meerflut'); }
   if(h && h.human) track('helped');
   if(h) S.lastHelped=h.id;
   if(C.mons.some(m=>m.c.pirat) && Math.random()<1/3){ const has=new Set(f.hand.filter(c=>c.map).map(c=>c.map));
@@ -1627,7 +1693,7 @@ async function winCombat(C){
   const boss=C.mons.find(m=>m.c.boss);
   if(boss){
     if(f.lvl>WINLVL()) f.lvl=WINLVL();
-    S.stats.bossBy=f.id; S.stats.bossHelped=!!h; S.winner=f.id;
+    S.stats.bossBy=f.id; S.stats.bossHelped=!!h; S.stats.bossDive=diveNow(); S.winner=f.id;
     log(loc(f) ? `Du besiegst ${boss.c.n}${h?` mit Hilfe von ${nmD(h)}`:''} und gewinnst!` : `${f.name} besiegt ${boss.c.n} und gewinnt das Spiel.`, f.human?'good':'bad');
     render(); return;
   }
@@ -1664,21 +1730,21 @@ async function loseCombat(C){
 function severe(bad){ if(bad.t==='death') return true; if(bad.t==='lvl') return bad.n>=2; if(bad.t==='multi') return bad.l.length>=2 || bad.l.some(severe); if(bad.t==='hand') return bad.n>=5; return false; }
 async function runAway(p,m,i=0,n=1){
   const left=n-i; S.lastRan=p.id;
-  if(m.c.np && p.lvl<=m.c.np){ if(p.human) track('escape'); log(`${m.c.n} verfolgt niemanden bis Stufe ${m.c.np}. ${nm(p)} ${V(p,'entkommst','entkommt')} automatisch.`,'good'); ruleOnce('np','„Verfolgt niemanden bis Stufe X“: Wer diese Stufe oder niedriger hat, entkommt ohne Würfeln.'); return; }
+  if(m.c.np && p.lvl<=m.c.np){ if(p.human){ track('escape'); stat('escaped'); } log(`${m.c.n} verfolgt niemanden bis Stufe ${m.c.np}. ${nm(p)} ${V(p,'entkommst','entkommt')} automatisch.`,'good'); ruleOnce('np','„Verfolgt niemanden bis Stufe X“: Wer diese Stufe oder niedriger hat, entkommt ohne Würfeln.'); return; }
   if(m.c.undead && hasCls(p,'priester')){ log(`${m.c.n} ist untot und verfolgt keinen Exorzisten. ${nm(p)} ${V(p,'entkommst','entkommt')} automatisch.`,'good'); ruleOnce('exo','Exorzisten werden von Untoten nie verfolgt: Sie entkommen ohne Würfeln.'); return; }
   const deep=m.c.tiefsee && !p.eq.some(i=>i.diver && usable(p,i)) ? -1 : 0;
   const mod=runBonus(p)+(m.c.run||0)+deep;
   const need=5-mod;
   const nebel=p.hand.find(c=>c.escape);
   if(p.human){
-    const parts=[]; p.eq.forEach(i=>{ if(i.run && usable(p,i)) parts.push(`${i.n} +${i.run}`); if(isFlut() && i.flutRun && usable(p,i)) parts.push(`${i.n} bei Flut +${i.flutRun}`); }); if(isFlut()) parts.push('Flut +1'); if(p.sand) parts.push('Sand in der Badehose −2'); if(deep) parts.push('Tiefsee −1'); if(m.c.run) parts.push(`${m.c.n} ${sign(m.c.run)}`);
+    const parts=[]; p.eq.forEach(i=>{ if(i.run && usable(p,i)) parts.push(`${i.n} +${i.run}`); if(isFlut() && i.flutRun && usable(p,i)) parts.push(`${i.n} bei Flut +${i.flutRun}`); }); if(isFlut()) parts.push('Flut +1'); if(p.sand) parts.push('Sand in der Badehose −2'); if(p.tar) parts.push('Teer an den Stiefeln −1'); { const dr=diveRunMod(p); if(isAb()) parts.push(`Ilse abgetaucht ${dr>=0?'+':'−'}${Math.abs(dr)}`); } if(deep) parts.push('Tiefsee −1'); if(m.c.run) parts.push(`${m.c.n} ${sign(m.c.run)}`);
     const keep=ACT; ACT=p.id;
     const v=await askAs(p, ()=>({title:`Weglaufen vor ${m.c.n}${n>1?` (Monster ${i+1} von ${n})`:''}`, text: need<=1 ? 'Mit deinen Boni klappt die Flucht auf jeden Fall.' : need>6 ? 'Mit diesen Mali schaffst du es nur mit Hilfe von Karten.' : `Du brauchst eine ${need}${need<6?' oder mehr':''}. Grundwert 5${parts.length?', '+parts.join(', '):''}.`,
       hint:[`Misslingt es: ${m.c.badTxt}`, ...(n>1?['Bei mehreren Monstern läufst du vor jedem einzeln weg.']:[]), ...(nebel?[left>1?`Mit ${nebel.n} entkommst du sicher, und zwar vor allen ${left} übrigen Monstern.`:`Mit ${nebel.n} entkommst du sicher.`]:[])],
       opts:[{l:'Würfeln',v:'roll',kind:'primary'}, ...(nebel?[{l:`${nebel.n} einsetzen`,v:'nebel'}]:[])]}), 'run', {m, left});
     ACT=keep;
-    if(v==='nebel'){ take(p,nebel); discard(nebel); track('escape'); log(!loc(p) ? `${p.name} ${nebel.n==='Kompass'?'folgt dem Kompass':'verschwindet im Nebelpulver'} und entkommt${left>1?' allen übrigen Monstern':''}.` : nebel.n==='Kompass' ? `Der Kompass zeigt dir den Weg: Du entkommst${left>1?' allen übrigen Monstern':''}!` : `Du verschwindest im Nebelpulver und entkommst${left>1?' allen übrigen Monstern':''}!`,'good'); return 'all'; }
-  } else if(nebel && (severe(m.c.bad) || left>1)){ take(p,nebel); discard(nebel); log(nebel.n==='Kompass' ? `${p.name} folgt dem Kompass und entkommt${left>1?' allen übrigen Monstern':''}.` : `${p.name} verschwindet im Nebelpulver und entkommt${left>1?' allen übrigen Monstern':''}.`,'good'); return 'all'; }
+    if(v==='nebel'){ take(p,nebel); discard(nebel); track('escape'); stat('escaped'); log(!loc(p) ? `${p.name} ${ESC_VERB[nebel.n]||'verschwindet im Nebelpulver'} und entkommt${left>1?' allen übrigen Monstern':''}.` : ESC_ME[nebel.n] ? `${ESC_ME[nebel.n]} Du entkommst${left>1?' allen übrigen Monstern':''}!` : `Du verschwindest im Nebelpulver und entkommst${left>1?' allen übrigen Monstern':''}!`,'good'); return 'all'; }
+  } else if(nebel && (severe(m.c.bad) || left>1)){ take(p,nebel); discard(nebel); log(ESC_VERB[nebel.n] ? `${p.name} ${ESC_VERB[nebel.n]} und entkommt${left>1?' allen übrigen Monstern':''}.` : `${p.name} verschwindet im Nebelpulver und entkommt${left>1?' allen übrigen Monstern':''}.`,'good'); return 'all'; }
   let roll=await rollDie(p), total=roll+mod;
   log(`${nm(p)} ${V(p,'würfelst','würfelt')} eine ${roll}${mod?` (${sign(mod)} = ${total})`:''}.`);
   if(total<5 && hasCls(p,'zauberer') && p.hand.length>=5-total && 5-total<=3){
@@ -1690,7 +1756,7 @@ async function runAway(p,m,i=0,n=1){
       if(sel && sel.length){ sel.map(u=>findCard(u,p)).filter(Boolean).forEach(c=>{ take(p,c); discard(c); }); total+=k; log(`${nm(p)} ${V(p,'wirfst','wirft')} ${k} ${pl(k,'Karte','Karten')} ab: Der Wurf zählt jetzt ${total}.`); }
     } else if(severe(m.c.bad) || k===1){ const cs=p.hand.slice().sort((x,y)=>keepValue(p,x)-keepValue(p,y)).slice(0,k); cs.forEach(c=>{ take(p,c); discard(c); }); total+=k; log(`${p.name} wirft als Zauberer ${k} ${pl(k,'Karte','Karten')} ab: Der Wurf zählt ${total}.`); }
   }
-  if(total>=5){ if(p.human) track('escape'); log(`${nm(p)} ${V(p,'entkommst','entkommt')}!`,'good'); fx('escape',{p}); }
+  if(total>=5){ if(p.human){ track('escape'); stat('escaped'); } log(`${nm(p)} ${V(p,'entkommst','entkommt')}!`,'good'); fx('escape',{p}); }
   else { log(`Flucht misslungen: ${m.c.badTxt}`,'bad'); fx('hurt',{p}); applyBad(p,m.c.bad); render(); await sleep(spd(0.6)); }
 }
 async function rollDie(p){
@@ -1717,11 +1783,11 @@ async function applyCurse(t,c,by){
   log(`Fluch „${c.n}“ trifft ${nmA(t)}: ${c.txt}`,'bad');
   if(t.human) stat('curses');
   fx('curse',{p:t});
-  const was={chill:t.chill,spore:t.spore,sun:t.sun,sand:t.sand}, l0=t.lvl;
+  const was={chill:t.chill,spore:t.spore,sun:t.sun,sand:t.sand,tar:t.tar}, l0=t.lvl;
   applyBad(t,c.eff);
   fx('cursehit',{p:t,lost:t.lvl<l0});
   // Flüche, die über den Zug hinaus bleiben: merken, welche Karte sie gebracht hat (für die Anzeige am Spieler)
-  t.curses=t.curses||{}; ['chill','spore','sun','sand'].forEach(k=>{ if(t[k] && t[k]!==was[k]) t.curses[k]=c.n; });
+  t.curses=t.curses||{}; ['chill','spore','sun','sand','tar'].forEach(k=>{ if(t[k] && t[k]!==was[k]) t.curses[k]=c.n; });
   discard(c);
   render();
 }
@@ -1751,6 +1817,7 @@ function applyBad(p,eff){
       p.sun=1; log(`${nm(p)} ${V(p,'bekommst','bekommt')} Sonnenbrand: −1 in jedem Kampf, und niemand hilft, bis zum nächsten gewonnenen Kampf.`,'bad');
       ruleOnce('sun','Sonnenbrand: −1 in jedem Kampf, und niemand hilft dir. Er bleibt, bis du einen Kampf gewinnst. Sonnencreme beseitigt ihn sofort, ein Sonnenschirm schützt davor.');
       break; }
+    case 'tar': { if(!p.tar){ p.tar=1; log(`${nm(p)} ${V(p,'steckst','steckt')} mit den Stiefeln im Teer: Weglaufen −1, bis zum nächsten gewonnenen Kampf.`,'bad'); ruleOnce('tar','Teer an den Stiefeln: Weglaufen −1, bis man einen Kampf gewinnt.'); } break; }
     case 'sand': { if(!p.sand){ p.sand=1; log(`${nm(p)} ${V(p,'hast','hat')} Sand in der Badehose: Weglaufen −2, bis ${V(p,'du aufsteigst','er wieder aufsteigt')}.`,'bad'); } break; }
     case 'cheap': { const all=[...p.eq,...p.pack].sort((a,b)=>(a.g||0)-(b.g||0)).slice(0,eff.n||1); if(all.length){ all.forEach(i=>{ take(p,i); discard(i); }); log(`${nm(p)} ${V(p,'verlierst','verliert')} ${all.map(i=>i.n).join(' und ')}.`,'bad'); } else log(`${nm(p)} ${V(p,'hast','hat')} nichts, was sich zu klauen lohnt.`); break; }
     case 'hands': { const its=p.eq.filter(i=>i.slot==='hand'); its.forEach(i=>{ take(p,i); discard(i); }); log(its.length ? `${nm(p)} ${V(p,'verlierst','verliert')} ${its.map(i=>i.n).join(' und ')}.` : `${nm(p)} ${V(p,'hältst','hält')} nichts in den Händen.`,'bad'); break; }
@@ -1889,7 +1956,7 @@ function playEnh(c,m){
   markIntf();
 }
 function playWander(w,m){
-  const p=me(), C=S.combat; take(p,w); take(p,m); discard(w); C.mons.push({c:m,enh:[]}); stat('played'); track('intf');
+  const p=me(), C=S.combat; take(p,w); take(p,m); discard(w); C.mons.push(hatch(m)); stat('played'); track('intf');
   log(`${nm(p)} ${V(p,'spielst','spielt')} „Hinterhalt“: <b>${m.n}</b> (Stufe ${m.lvl}) mischt mit!`);
   ruleOnce('wander','Bei mehreren Monstern zählen alle zusammen. Bei einer Niederlage wird vor jedem einzeln weggelaufen.');
   C.asked[ACT]=true; markIntf();
@@ -1966,6 +2033,7 @@ function curseLoss(f,c){
   if(e.t==='spore') return 2;
   if(e.t==='sun') return t_sunLoss(f);
   if(e.t==='sand') return 1;
+  if(e.t==='tar') return 1;
   if(e.t==='seegang') return 0;
   if(e.t==='slot' && e.s==='hand'){ const it=f.eq.filter(i=>i.slot==='hand' && usable(f,i)).sort((a,b)=>(b.b||0)-(a.b||0))[0]; return it ? (it.b||0) : 0; }
   if(e.t==='slot'){ const it=f.eq.find(i=>i.slot===e.s); return it && usable(f,it) ? (it.b||0) : 0; }
@@ -2087,9 +2155,9 @@ function adviseInterfere(p,C){
 function adviseRun(p,d){
   const m=d.m, need=5-(runBonus(p)+(m.c.run||0)), ch=Math.max(0,Math.min(6,7-need))/6, pc=Math.round(ch*100);
   const nebel=p.hand.find(c=>c.escape), left=d.left||1;
-  if(nebel && left>1 && ch<1) return {opt:'nebel', text:`Setz ${nebel.n==='Kompass'?'den Kompass':'das Nebelpulver'} ein.`, why:`Es bringt dich vor allen ${left} übrigen Monstern in Sicherheit. Sonst musst du ${left}-mal würfeln.`};
-  if(nebel && (severe(m.c.bad) || ch<=1/3)) return {opt:'nebel', text:`Setz ${nebel.n==='Kompass'?'den Kompass':'das Nebelpulver'} ein.`, why:`Ohne liegt deine Chance bei ${pc} %, und es droht: ${m.c.badTxt}`};
-  return {opt:'roll', text:'Würfle.', why:`Deine Chance: ${pc} %.${nebel?` ${nebel.n==='Kompass'?'Den Kompass':'Das Nebelpulver'} hebst du für Schlimmeres auf.`:''}`};
+  if(nebel && left>1 && ch<1) return {opt:'nebel', text:`Setz ${ESC_ACC[nebel.n]||'das Nebelpulver'} ein.`, why:`Es bringt dich vor allen ${left} übrigen Monstern in Sicherheit. Sonst musst du ${left}-mal würfeln.`};
+  if(nebel && (severe(m.c.bad) || ch<=1/3)) return {opt:'nebel', text:`Setz ${ESC_ACC[nebel.n]||'das Nebelpulver'} ein.`, why:`Ohne liegt deine Chance bei ${pc} %, und es droht: ${m.c.badTxt}`};
+  return {opt:'roll', text:'Würfle.', why:`Deine Chance: ${pc} %.${nebel?` ${cap(ESC_ACC[nebel.n]||'das Nebelpulver')} hebst du für Schlimmeres auf.`:''}`};
 }
 function adviseSel(p){
   const s=UI.sel;
@@ -2181,7 +2249,10 @@ function cardMeaning(c){
       if(c.piratb) t += `, gegen Piraten sogar +${c.piratb}`;
       if(c.tiefb) t += `, gegen Tiefseemonster sogar +${c.tiefb}`;
       if(c.diver) t += ', und in der Tiefsee kein Weglauf-Malus';
+      if(c.urzb) t += `, gegen Urzeit-Monster sogar +${c.urzb}`;
       if(c.flutRun) t += `, bei Flut +${c.flutRun} beim Weglaufen`;
+      if(c.diveRun) t += `, wenn Ilse abtaucht +${c.diveRun} beim Weglaufen`;
+      if(c.diveDry) t += ', und wenn Ilse abtaucht, kein Weglauf-Malus';
       if(c.shade) t += ', schützt vor Sonnenbrand';
       t += `. Belegt ${slot}.`;
       if(c.req) t += ` Wirkt nur für ${reqName(c)}.`;

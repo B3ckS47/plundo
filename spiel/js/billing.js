@@ -5,7 +5,7 @@
    Ohne Bestätigung erstattet Google einen Kauf nach drei Tagen zurück; darum prüft die App beim Start
    auch alle vorhandenen Käufe noch einmal (Wiederherstellen, falls etwas unterwegs abgebrochen ist).
    Im Browser gibt es keine Käufe; wer angemeldet ist, bekommt gekaufte Welten über den Cloud-Spielstand. */
-const PLAY_SKU = {w4: 'welt_4', w5: 'welt_5', w45: 'welt_4_5', goenner: 'goennerpaket'};   // Produkt-IDs in der Play Console
+const PLAY_SKU = {w4: 'welt_4', w5: 'welt_5', w45: 'welt_4_5', w6: 'welt_6', w56: 'welt_5_6', goenner: 'goennerpaket'};   // Produkt-IDs in der Play Console
 const BILL_URL = '';   // Adresse des Prüf-Servers, z. B. https://plundo-kauf.<konto>.workers.dev (nach dem Einrichten eintragen)
 const BILL = {svc: null, ready: false, prices: {}, busy: false};
 const offerOfSku = sku => Object.keys(PLAY_SKU).find(k => PLAY_SKU[k] === sku);

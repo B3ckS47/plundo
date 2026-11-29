@@ -10,13 +10,13 @@ const TC_ICON = {run: 'icons/wert-weglaufen.png', kampf: 'icons/wert-kampf.png',
   slot: {kopf: 'icons/icon-kopf.png', ruestung: 'icons/icon-ruestung.png', schuhe: 'icons/icon-schuhe.png', hand: 'icons/icon-haende.png', none: 'icons/icon-sonstiges.png'}};
 const TC_WAVE = '<svg viewBox="0 0 24 24"><path fill="#2a6b9a" d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2v3c-2.5 0-2.5-2-5-2s-2.5 2-5 2-2.5-2-5-2-2.5 2-5 2zM2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2v3c-2.5 0-2.5-2-5-2s-2.5 2-5 2-2.5-2-5-2-2.5 2-5 2z"/></svg>';
 // Welten (Decks): Name und Set-Kürzel. icons/welt-<s>.webp ist die Set-Münze, icons/deck-<s>.png die einfarbige Maske (Muster der Rückseite)
-const TC_WORLD = {1: {n: 'Grunddeck', s: 'grund'}, 2: {n: 'Keller', s: 'keller'}, 3: {n: 'Wald', s: 'wald'}, 4: {n: 'Strand', s: 'strand'}, 5: {n: 'Hohe See', s: 'meer'}};
+const TC_WORLD = {1: {n: 'Grunddeck', s: 'grund'}, 2: {n: 'Keller', s: 'keller'}, 3: {n: 'Wald', s: 'wald'}, 4: {n: 'Strand', s: 'strand'}, 5: {n: 'Hohe See', s: 'meer'}, 6: {n: 'Urwald', s: 'urwald'}};
 const TC_SLOT = {kopf: 'Kopf', ruestung: 'Rüstung', schuhe: 'Schuhe', hand: 'Hand', none: 'Kein Platz'};
 const TC_FOES = {zwerg: ['Zwergenfeind', 'Zwerge'], elf: ['Elfenfeind', 'Elfen'], halbling: ['Koboldfeind', 'Kobolde'],
   dieb: ['Hehlerfeind', 'Hehler'], krieger: ['Kriegerfeind', 'Krieger'], priester: ['Exorzistenfeind', 'Exorzisten'], zauberer: ['Zaubererfeind', 'Zauberer'], pirat: ['Piratenfeind', 'Piraten']};
 const TC_ONLY = {zwerg: 'Zwerge', elf: 'Elfen', halbling: 'Kobolde', dieb: 'Hehler', krieger: 'Krieger', priester: 'Exorzisten', zauberer: 'Zauberer', pirat: 'Piraten'};
 const TC_HUNT = {und: ['Untotenjäger', 'Untote'], undead: ['Untotenjäger', 'Untote'], pilzb: ['Pilzjäger', 'Pilze'], pilz: ['Pilzjäger', 'Pilze'], meerb: ['Meeresjäger', 'Meeresmonster'],
-  piratb: ['Piratenjäger', 'Piraten'], pirat: ['Piratenjäger', 'Piraten'], tiefb: ['Tiefseejäger', 'Tiefseemonster'], nager: ['Nagerjäger', 'Nager'], moewe: ['Möwenjäger', 'die Möwen-Bande']};
+  piratb: ['Piratenjäger', 'Piraten'], pirat: ['Piratenjäger', 'Piraten'], tiefb: ['Tiefseejäger', 'Tiefseemonster'], urzb: ['Urzeitjäger', 'Urzeit-Monster'], nager: ['Nagerjäger', 'Nager'], moewe: ['Möwenjäger', 'die Möwen-Bande']};
 // Vorteile der Völker und Klassen als Schlagwörter (Erklärung wie im Kartentext)
 const TC_PERKS = {
   elf: [['Scharfe Augen', 'Durchsuchst du den Raum, ziehst du 2 Karten und behältst 1.']],
@@ -35,6 +35,8 @@ function tcMonsterKw(c) {
   const k = [];
   if (c.meer) k.push(tcKw(null, 'Meer', 'Bei Flut +3.', {svg: TC_WAVE}));
   if (c.tiefsee) k.push(tcKw(null, 'Tiefsee', 'Weglaufen −1, außer mit Taucherhelm.', {svg: TC_WAVE}));
+  if (c.feuer) k.push(tcKw(TC_ICON.aerger, 'Feuer', 'Solange Ilse oben schwimmt +2, wenn sie abtaucht −3.'));
+  if (c.egg) k.push(tcKw(TC_ICON.kampf, 'Schlüpft', 'Der Würfel entscheidet, welcher Dino schlüpft: 1 Raptor, 2 Flugsaurier, 3 Diplodocus, 4 Triceratops, 5 Stegosaurus, 6 T-Rex. Frisch geschlüpft −2.'));
   if (c.soft) k.push(tcKw(null, 'Schmilzt ' + c.soft, `Bei Flut −${c.soft}.`, {svg: TC_WAVE}));
   if (c.run < 0) k.push(tcKw(TC_ICON.run, 'Verfolger ' + -c.run, `Weglaufen −${-c.run}.`));
   if (c.run > 0) k.push(tcKw(TC_ICON.run, 'Träge ' + c.run, `Weglaufen +${c.run}.`));
@@ -63,6 +65,7 @@ function tcBadKw(e, c) {
     case 'race': return [tcKw(TC_ICON.race, 'Volksverlust', 'Verliere dein Volk, du bist wieder Mensch.')];
     case 'death': return [tcKw(TC_ICON.aerger, 'Tödlich', 'Du bist tot: Handkarten und Gegenstände sind weg, Stufe, Volk und Klasse bleiben.')];
     case 'sand': return [tcKw(TC_ICON.run, 'Sandig', 'Weglaufen −2, bis du eine Stufe aufsteigst.')];
+    case 'tar': return [tcKw(TC_ICON.run, 'Klebrig', 'Weglaufen −1, bis du einen Kampf gewinnst.')];
     case 'sun': return [tcKw(TC_ICON.aerger, 'Sonnenbrand', '−1 in jedem Kampf, und niemand hilft dir, bis du einen Kampf gewinnst. Sonnencreme beseitigt ihn, ein Sonnenschirm schützt davor.')];
     case 'spore': return [tcKw(TC_ICON.aerger, 'Sporen ' + n, `−${n} in jedem Kampf, bis du einen Kampf gewinnst.`)];
     case 'chill': return [tcKw(TC_ICON.kampf, 'Schwächung ' + n, `Im nächsten Kampf −${n}.`)];
@@ -78,11 +81,13 @@ function tcItemKw(c) {
   if (c.big) k.push(tcKw(TC_ICON.chest, 'Sperrig', 'Du darfst nur einen sperrigen Gegenstand tragen, Zwerge beliebig viele.'));
   if (c.run > 0) k.push(tcKw(TC_ICON.run, 'Flink ' + c.run, `+${c.run} beim Weglaufen.`));
   if (c.run < 0) k.push(tcKw(TC_ICON.run, 'Schwerfällig ' + -c.run, `Weglaufen −${-c.run}.`));
-  ['und', 'pilzb', 'meerb', 'piratb', 'tiefb'].forEach(p => { if (c[p]) k.push(tcKw(TC_ICON.kampf, `${TC_HUNT[p][0]} ${c[p]}`, `Gegen ${TC_HUNT[p][1]} +${c[p]} statt +${c.b || 0}.`)); });
+  ['und', 'pilzb', 'meerb', 'piratb', 'tiefb', 'urzb'].forEach(p => { if (c[p]) k.push(tcKw(TC_ICON.kampf, `${TC_HUNT[p][0]} ${c[p]}`, `Gegen ${TC_HUNT[p][1]} +${c[p]} statt +${c.b || 0}.`)); });
   if (c.shade) k.push(tcKw(TC_ICON.aerger, 'Sonnenschutz', 'Schützt vor Sonnenbrand.'));
   if (c.flutRun) k.push(tcKw(TC_ICON.run, 'Schwimmhilfe ' + c.flutRun, `Bei Flut +${c.flutRun} beim Weglaufen.`));
   if (c.korb) k.push(tcKw(TC_ICON.beute, 'Pilzkorb', 'Für die Pilzpfanne reichen zwei verschiedene Speisepilze.'));
   if (c.diver) k.push(tcKw(TC_ICON.run, 'Taucher', 'In der Tiefsee kein Weglauf-Malus.'));
+  if (c.diveRun) k.push(tcKw(TC_ICON.run, 'Taucherglück ' + c.diveRun, `Wenn Ilse abtaucht, +${c.diveRun} beim Weglaufen.`));
+  if (c.diveDry) k.push(tcKw(TC_ICON.run, 'Wasserdicht', 'Wenn Ilse abtaucht, kein Weglauf-Malus.'));
   return k;
 }
 // Wirkung einer Einmal-Karte
@@ -102,7 +107,7 @@ function tcFlavor(c) {
   const out = [];
   (c.txt || '').split(/(?<=[.!?“])\s+/).forEach(s => {
     s = s.replace(/,? dass Weglaufen [+−]\d+\./, '.');
-    if (/^(Meer|Tiefsee|Untot|Nager|Pilz|Pirat|Boss)(, (untot|Tiefsee|Pirat|Meer))*\.$/i.test(s) || /^Bringt \d+ Stufen?\./.test(s) || /^Verfolgt niemanden/.test(s)) return;
+    if (/^(Meer|Tiefsee|Untot|Nager|Pilz|Pirat|Boss|Feuer|Urzeit)(, (untot|Tiefsee|Pirat|Meer))*\.$/i.test(s) || /^Bringt \d+ Stufen?\./.test(s) || /^Verfolgt niemanden/.test(s)) return;
     const i = s.indexOf(':');
     if (i > 0 && /Weglaufen|Niemand darf|[+−]\d|Bei Flut|verfolg/i.test(s.slice(i + 1))) { out.push(s.slice(0, i).trim() + '.'); return; }
     if (/^(Bei Flut|[+−]\d|Weglaufen|Niemand darf helfen)/.test(s)) return;
@@ -147,11 +152,11 @@ function tcHTML(c, v = '') {
   switch (c.k) {
     case 'monster': {
       const ab = tcMonsterKw(c);
-      typ = [c.boss ? 'Boss' : 'Monster', c.undead && 'Untot', c.meer && 'Meer', c.tiefsee && 'Tiefsee', c.pilz && 'Pilz', c.nager && 'Nager', c.pirat && 'Pirat'].filter(Boolean).join(' · ');
-      val = c.lvl; valL = 'Stufe';
+      typ = [c.boss ? 'Boss' : 'Monster', c.undead && 'Untot', c.meer && 'Meer', c.tiefsee && 'Tiefsee', c.pilz && 'Pilz', c.nager && 'Nager', c.pirat && 'Pirat', c.urzeit && 'Urzeit', c.feuer && 'Feuer'].filter(Boolean).join(' · ');
+      val = c.egg ? '?' : c.lvl; valL = 'Stufe';
       z1 = tcZone('Fähigkeiten', (ab.length ? chips(ab) : tcNone('Keine besonderen Fähigkeiten')) + flvH(), 'z1');
-      z2 = tcZone('Pech', chips(tcBadKw(c.bad, c), true) || tcNone(esc(c.badTxt || '')), 'z2 bad');
-      loot = `<span title="Schätze"><img src="${TC_ICON.chest}" alt="">${c.tr}</span><span title="Stufen"><img src="${TC_ICON.coin}" alt="">${c.up || 1}</span>`;
+      z2 = tcZone('Pech', c.egg ? tcNone(esc(c.badTxt)) : chips(tcBadKw(c.bad, c), true) || tcNone(esc(c.badTxt || '')), 'z2 bad');
+      loot = `<span title="Schätze"><img src="${TC_ICON.chest}" alt="">${c.egg ? '?' : c.tr}</span><span title="Stufen"><img src="${TC_ICON.coin}" alt="">${c.egg ? '?' : c.up || 1}</span>`;
       break;
     }
     case 'curse': {
@@ -337,7 +342,7 @@ const cardVariants = n => ['', 'foil', 'full'].concat(ALT_ART[n] ? ['alt'] : [])
 // Kein Glücksspiel für Echtgeld: Booster gibt es nur für erspielte Münzen oder aus Truhen.
 // Dritter Platz: 5 % Legendär, 45 % Vollbild, sonst Glitzer. Die ersten beiden sind immer Glitzer.
 const BOOSTER = {price: 60, alt: 0.05, full: 0.45, pity: 0.5, dup: {foil: 10, full: 25, alt: 100}};
-const BOOSTER_DECK = {2: 'keller', 3: 'wald', 4: 'strand', 5: 'meer'};
+const BOOSTER_DECK = {2: 'keller', 3: 'wald', 4: 'strand', 5: 'meer', 6: 'urwald'};
 // Welten, deren Booster man bekommen kann: Grunddeck immer, die anderen, sobald ihr Deck freigeschaltet ist
 const BOOSTER_SLOTS = 4;
 const boosterAll = () => Object.keys(TC_WORLD).map(Number).sort((a, b) => a - b);
@@ -421,7 +426,7 @@ function cvSelectHTML(c, pv) {
 }
 
 /* ================= Booster öffnen ================= */
-const BOOSTER_LOOK = {1: 'grund', 2: 'keller', 3: 'wald', 4: 'strand', 5: 'meer'};
+const BOOSTER_LOOK = {1: 'grund', 2: 'keller', 3: 'wald', 4: 'strand', 5: 'meer', 6: 'urwald'};
 // Booster-Packung: Bild je Welt (art/booster-*.webp), Weltname auf dem goldenen Banner.
 // Der gezackte obere Rand ist ein eigener Ausschnitt desselben Bildes, damit er beim Öffnen abreißen kann.
 function boosterPackHTML(w, cls = '') {

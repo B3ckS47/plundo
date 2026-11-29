@@ -28,6 +28,11 @@ const COSMETICS = {
     krabbenbezwinger: 'Krabbenbezwinger',
     seebaer: 'Seebär',
     kaepten: 'Käpt’n des Stammtischs',
+    panzerkletterer: 'Panzerkletterer',
+    mammutbaendiger: 'Mammutbändiger',
+    knochensammler: 'Knochensammler',
+    urzeitkenner: 'Urzeitkenner',
+    ilsesfreund: 'Ilses bester Freund',
     // Krämerladen
     gluckspilz: 'Glückspilz',
     wuerfelkoenig: 'Würfelkönig',
@@ -56,6 +61,9 @@ const COSMETICS = {
     walblau: {n: 'Walblau', c: '#4a7fb5'},
     dublonengold: {n: 'Dublonengold', c: '#d9a63a'},
     korallenrot: {n: 'Korallenrot', c: '#e06650'},
+    farnkranz: {n: 'Farnkranz', c: '#5f8f3a'},
+    bernstein: {n: 'Bernstein', c: '#e09a2a'},
+    knochenkette: {n: 'Knochenkette', c: '#e8dcc0'},
     // Krämerladen und Serie
     bierdeckel: {n: 'Bierdeckel', c: '#d9b38c'},
     abendrot: {n: 'Abendrot', c: '#e8774a'},
@@ -89,6 +97,8 @@ const COSMETICS = {
     flora: {n: 'Fee Flora', src: 'icons/portrait-flora.png'},
     sunny: {n: 'Surfer Sunny', src: 'icons/portrait-sunny.png'},
     walburga: {n: 'Wal Walburga', src: 'icons/portrait-walburga.png'},
+    dino: {n: 'Dino Rex', src: 'icons/portrait-dino.png'},
+    ilse: {n: 'Inselschildkröte Ilse', src: 'icons/portrait-ilse.png'},
     // Krämerladen: die Gegner aus Taverne, Keller und Wald
     berta: {n: 'Berta', src: 'icons/portrait-berta.png'},
     kalle: {n: 'Kalle', src: 'icons/portrait-kalle.png'},
@@ -114,6 +124,8 @@ const COSMETICS = {
     zauberwald: {n: 'Zauberwald', p: '50% 55%'},
     sandstrand: {n: 'Sandstrand', p: '40% 55%'},
     hohesee: {n: 'Hohe See', p: '50% 62%'},
+    urwald: {n: 'Urwald', p: '50% 55%'},
+    vulkanausbruch: {n: 'Vulkanausbruch', p: '50% 50%'},
     // Krämerladen
     sternennacht: {n: 'Sternennacht', p: '50% 55%'},
     abendrot: {n: 'Abendrot', p: '50% 55%'},
@@ -468,7 +480,8 @@ const WORLDS = [{
   id: 'w5', n: 5, name: 'Auf hoher See', face: 'icons/portrait-hilde.png', deck: 'meer', table: 'schiff', theme: 'schiff', map: 'art/karte-welt5.webp', mapRatio: 768 / 1376, paid: true,
   fog: {show: 0.6, teaser: [[25, 18.3], [60, 38.3], [40, 51.7]], hint: 'Besiege Krabbenbaron Kneifer, dann geht es aufs Meer.'},
   intro: 'Ohne Uschi ist der Stammtisch nur halb so laut. Hilde kramt eine alte Seekarte aus dem Keller, Sunny leiht euch sein Surfbrett, und Wal Walburga bietet an, euch zu ziehen. Irgendwo da draußen segelt Käpt’n Achtarm, ein Krake mit acht Säbeln und einem Holzbein, das er nicht braucht. Kneifer ist jetzt sein Bootsmann. „Uschi spielt Karten mit denen“, sagt Berta. „Die armen Piraten.“',
-  outro: 'Achtarm streicht die Flagge mit allen acht Armen. Uschi steht an Deck, einen Sack voller Dublonen über der Schulter. „Ich hab sie alle beim Kartenspielen ausgenommen. Warum hat das so lange gedauert?“ Walburga zieht das Schiff nach Hause. Am Abend sitzt der Stammtisch wieder bei Hilde, und an der Wand hängt jetzt eine Piratenflagge.',
+  outro: 'Achtarm streicht die Flagge mit allen acht Armen. Uschi steht an Deck, einen Sack voller Dublonen über der Schulter. „Ich hab sie alle beim Kartenspielen ausgenommen. Warum hat das so lange gedauert?“ Walburga will das Schiff nach Hause ziehen, da bebt die kleine Insel neben euch. Sie hebt einen riesigen, moosigen Kopf aus dem Wasser und blinzelt: Es ist eine Schildkröte, und auf ihrem Panzer wächst ein ganzer Urwald. Ehe jemand fragen kann, schwimmt sie los, mit dem ganzen Stammtisch an Bord.',
+  outroImg: 'art/szene-ilse-taucht-auf.webp',
   rules: [['Seegang', 'Eine Ereigniskarte im Türstapel. Wird sie aufgedeckt, geben alle 1 zufällige Handkarte an den Nachbarn weiter: in ungerader Runde nach links, in gerader nach rechts. Verdeckt gezogen darfst du sie jederzeit von der Hand auslösen, auch mitten im Kampf.'], ['Schatzkarte', 'Im Schatzstapel liegen eine linke und eine rechte Hälfte. Hast du beide, gräbst du in deinem Zug den Schatz aus und ziehst 3 Schätze.'], ['Piraten', 'Augenklappe, Enterhaken und Kanonenkugel sind gegen Piraten stärker. Wer einen Piraten besiegt, findet manchmal eine Schatzkarten-Hälfte.'], ['Klasse Pirat', 'Nur im Meeres-Deck. Plündern: Wer als Pirat ohne Helfer gewinnt, zieht 1 Schatz mehr. Seefest: Bei Seegang gibt der Pirat keine Karte ab, bekommt aber trotzdem eine.'], ['Tiefsee', 'Tiefseemonster leben im Dunkeln: Weglaufen −1. Mit dem Taucherhelm gilt der Malus nicht, und es gibt +3 im Kampf.'], ['Käpt’n Achtarm', 'Der Boss steckt nur in der letzten Station im Türstapel. Wer ihn besiegt, gewinnt sofort.']],
   sell: {boss: 'Käpt’n Achtarm', rule: 'Seegang und Schatzkarte: Karten wandern übers Deck, und ein Schatz will ausgegraben werden', cards: 31, loot: '4 Titel, 3 Rahmen und ein Porträt'},
   unlocks: ['das Meeres-Deck mit Tischfläche „Schiffsdeck“ und Piratenmusik'],
@@ -529,6 +542,73 @@ const WORLDS = [{
       extras: [{t: 'Achtarm selbst besiegen', ok: st => st.bossBy === 0}, {t: 'Ohne Hilfe gegen Achtarm', ok: st => st.bossBy === 0 && !st.bossHelped}],
       reward: 'title:kaepten', final: true}
   ]
+}, {
+  id: 'w6', n: 6, name: 'Ilses Urwald', face: 'icons/portrait-ilse.png', deck: 'urwald', table: 'urwald', theme: 'urwald', map: 'art/karte-welt6.webp', mapRatio: 768 / 1376, paid: true,
+  fog: {show: 0.6, teaser: [[50, 16], [72, 40], [26, 58]], hint: 'Besiege Käpt’n Achtarm, dann geht die Reise auf Ilses Rücken weiter.'},
+  intro: 'Ilse schwimmt und schwimmt. Hilde, Berta, Kalle und Uschi halten sich an Moos und Muscheln fest, Walburga winkt zum Abschied. Nach drei Tagen merkt Kalle: Ab und zu taucht Ilse ab, und dann steht der ganze Urwald bis zu den Knien im Wasser. „Die hat Sodbrennen“, sagt Hilde, und als Wirtin kennt sie sich damit aus. Oben auf dem Panzer qualmt ein Berg, und darin haust Glutgnom Grummel, der Ilse ordentlich einheizt.',
+  outro: 'Grummel zischt wie ein nasser Grillanzünder und verkriecht sich murrend in seinen Krater, ganz klein und endlich kalt. Ilse seufzt so tief, dass der ganze Urwald wackelt, und schwimmt zum ersten Mal ganz gemütlich oben. Seitdem bringt sie den Stammtisch, wohin er will. Bodo steckt sich eine Feder an den Helm, und Rex bekommt einen Platz am Stammtisch. Unter dem Tisch, wegen der Arme.',
+  rules: [['Ilse taucht ab', 'Runde 1 und 2 schwimmt Ilse oben, in Runde 3 taucht sie ab, dann wieder zwei Runden oben. Oben haben Feuer-Monster +2. Abgetaucht gilt: Weglaufen −1, Meeresmonster +3, Feuer-Monster −3. Der Stand steht neben der Rundenzahl.'], ['Urzeit', 'Dinos und Eiszeit-Tiere sind Urzeit-Monster. Die Steinzeit-Keule hat gegen sie +5 statt +3.'], ['Feuer', 'Lava-Lurch und Glutgnom Grummel kommen aus dem Panzerberg. Schwimmt Ilse oben, qualmt der Berg (+2). Taucht sie ab, zischt die Lava aus (−3).'], ['Dino-Ei', 'Eine Türkarte. Kommt das Ei in einen Kampf, entscheidet der Würfel, welcher Dino schlüpft. Frisch geschlüpft hat er −2.'], ['Teer an den Stiefeln', 'Ein Fluch: Weglaufen −1, bis du einen Kampf gewinnst.'], ['Glutgnom Grummel', 'Der Boss steckt nur in der letzten Station im Türstapel. Wer ihn besiegt, gewinnt sofort.']],
+  sell: {boss: 'Glutgnom Grummel', rule: 'Ilse taucht ab: Mal qualmt der Panzerberg, mal steht der Urwald unter Wasser', cards: 33, loot: '4 Titel, 3 Rahmen, 2 Porträts und 2 Hintergründe'},
+  unlocks: ['das Urwald-Deck mit Tischfläche „Urwald“'],
+  starReward: {n: 18, id: 'frame:knochenkette'},
+  finalTitle: 'Ilse ist frei!',
+  stations: [
+    {id: 'w6s1', face: 'art/monster-panzer-putz-goblins.webp', ax: 62, ay: 89, no: '1', type: 'puzzle', name: 'Landgang auf Ilse', place: 'Panzerrand', req: ['w5s8'],
+      text: 'Ihr klettert über Seetang und Muscheln auf Ilses Panzer. Kaum steht ihr oben, stürmen kleine Goblins mit Schrubbern heran. Sie halten Ilse blitzblank, und wer mit Matschstiefeln über ihren Panzer trampelt, bekommt Ärger. Ihr habt Matschstiefel.',
+      goal: 'Besiege die stinksauren Panzer-Putz-Goblins (Kampfstärke 11). Du hast Stufe 3 und einen Knochenhelm: Kampfstärke 5.',
+      scn: {fight: {mons: ['Panzer-Putz-Goblins'], enh: ['Stinksauer']}, start: {lvl: 3, eq: ['Knochenhelm'], hand: ['Dodo-Lockpfeife', 'Trank der Tapferkeit', 'Winzig', 'Lianen-Seil'], deal: false}, bots: []},
+      extras: [{t: 'Mit genau zwei Karten gewinnen', ok: st => st.played === 2}, {t: 'Die Dodo-Lockpfeife behalten', ok: (st, S) => S.players[0].hand.some(c => c.n === 'Dodo-Lockpfeife')}],
+      reward: 'title:panzerkletterer'},
+    {id: 'w6s2', face: 'icons/portrait-knappe.png', ax: 59, ay: 72, no: '2', type: 'event', name: 'Der junge Ritter', place: 'Farnlichtung', req: ['w6s1'],
+      text: 'Auf einer Lichtung zwischen den Zelten poliert ein Knappe eine Rüstung, die drei Nummern zu groß ist. „Bodo, angehender Ritter! Eines Tages besiege ich Drachen, Riesen und mindestens einen Montagmorgen!“ Er will unbedingt mit. Und er hat Geschenke.',
+      goal: 'Nimm Bodos Geschenk an. Es wirkt sich auf die nächste Station aus.',
+      choices: [
+        {v: 'keule', l: 'Die Steinzeit-Keule nehmen', d: 'Du startest Station 3 mit der Steinzeit-Keule (+3, gegen Urzeit-Monster +5).'},
+        {v: 'seil', l: 'Das Lianen-Seil nehmen', d: 'Du startest Station 3 mit einem Lianen-Seil auf der Hand: einmal sicher entkommen.'},
+        {v: 'krieger', l: 'Bei Bodo in die Lehre gehen', d: 'Du startest Station 3 als Krieger: ohne Helfer +3 im Kampf.'},
+        {v: 'coins', l: 'Die 30 Münzen nehmen', d: 'Du bekommst 30 Münzen.', coins: 30}
+      ]},
+    {id: 'w6s3', luck: 0.15, face: 'art/monster-dodo-bande.webp', ax: 33, ay: 62, no: '3', type: 'duel', name: 'Dodo-Rennen', place: 'Dodo-Wiese', req: ['w6s2'],
+      text: 'Auf der Dodo-Wiese wird gewettet. Die Dodos rennen, fallen hin, stehen auf und rennen in die falsche Richtung. Bodo zückt die Karten: „Wer am schnellsten wegläuft, gewinnt! Ich bin übrigens sehr schnell. Glaube ich.“',
+      goal: '1 gegen 1 gegen Bodo, mit dem Urwald-Deck und einer ganzen Dodo-Herde im Stapel: Erreiche Stufe 5 vor ihm.',
+      scn: story => ({target: 5, bots: ['Bodo'], diff: 'gemuetlich', more: {'Dodo-Bande': 4, 'Riesenfaultier': 2},
+        start: story.choice.w6s2 === 'keule' ? {eq: ['Steinzeit-Keule']} : story.choice.w6s2 === 'seil' ? {hand: ['Lianen-Seil']} : story.choice.w6s2 === 'krieger' ? {cls: 'Krieger'} : undefined}),
+      extras: [{t: 'Vor einem Monster entkommen', ok: st => (st.escaped || 0) >= 1}, {t: 'In weniger als 12 Runden', ok: (st, S) => S.turn < 12}],
+      reward: 'frame:farnkranz'},
+    {id: 'w6s4', luck: 0.1, face: 'icons/portrait-dino.png', ax: 82, ay: 56, no: '4', type: 'duel', name: 'Kartenrunde im Farndschungel', place: 'Farndschungel', req: ['w6s3'],
+      text: 'Zwischen den Farnen sitzt ein kleiner Dino und hält seine Karten mit beiden Füßen, weil die Arme nicht reichen. „Ich bin Rex. Ich spiele nur, wenn ihr nicht über meine Arme lacht.“ Bodo lacht. Rex mischt sehr gründlich.',
+      goal: 'Gegen Rex und Bodo: Erreiche als Erster Stufe 6.',
+      scn: {target: 6, bots: ['Rex', 'Bodo'], diff: 'gemuetlich'},
+      extras: [{t: 'Keine Stufe verlieren', ok: st => !st.lvlLost}, {t: 'Nie aus einem Kampf weglaufen', ok: st => !st.ran}]},
+    {id: 'w6s5', face: 'art/monster-mammut-im-wollpulli.webp', ax: 49, ay: 51, no: '5', type: 'puzzle', name: 'Mammut im Wollpulli', place: 'Eiszeithang', req: ['w6s4'],
+      text: 'Am Eiszeithang steht ein Mammut im dicken Wollpulli, den Oma gestrickt hat. Es friert nicht, es schwitzt, und das macht es rasend schlecht gelaunt. Im Pulli ist es riesig. Ohne Pulli wäre es nur groß.',
+      goal: 'Besiege das riesenhafte Mammut (Kampfstärke 17: Stufe 7, riesenhaft +10). Du hast Stufe 5 und die Steinzeit-Keule (gegen Urzeit-Monster +5): Kampfstärke 10.',
+      scn: {fight: {mons: ['Mammut im Wollpulli'], enh: ['Riesenhaft']}, start: {lvl: 5, eq: ['Steinzeit-Keule'], hand: ['Riesenböller', 'Winzig', 'Dodo-Lockpfeife', 'Trank der Tapferkeit', 'Lianen-Seil'], deal: false}, bots: []},
+      extras: [{t: 'Mit genau zwei Karten gewinnen', ok: st => st.played === 2}, {t: 'Die Dodo-Lockpfeife behalten', ok: (st, S) => S.players[0].hand.some(c => c.n === 'Dodo-Lockpfeife')}],
+      reward: 'title:mammutbaendiger'},
+    {id: 'w6s6a', face: 'art/fluch-teer-an-den-stiefeln.webp', ax: 25, ay: 35, no: '6a', type: 'duel', name: 'Die Teergrube', place: 'Moorkuhle', hard: true, req: ['w6s5'],
+      text: 'Die Abkürzung führt mitten durch die Moorkuhle. Der Teer blubbert, und mittendrin steht Rex, bis zum Bauch eingesunken. „Ich wollte Bernstein suchen. Spielt ihr eine Runde mit mir, bis mich jemand rauszieht?“ Hier klebt alles, auch die Karten.',
+      goal: '1 gegen 1 gegen Rex, mit viel Teer im Türstapel: Erreiche Stufe 7. Hier gibt es doppelte Münzen.',
+      scn: {target: 7, bots: ['Rex'], diff: 'normal', more: {'Teer an den Stiefeln': 5}}, coinMul: 2,
+      extras: [{t: 'In weniger als 15 Runden', ok: (st, S) => S.turn < 15}, {t: 'Nie aus einem Kampf weglaufen', ok: st => !st.ran}],
+      reward: 'bg:vulkanausbruch'},
+    {id: 'w6s6b', luck: 0.05, face: 'art/monster-t-rex-mit-kurzen-armen.webp', ax: 47, ay: 24, no: '6b', type: 'duel', name: 'Die Knochenschlucht', place: 'Knochenschlucht', easy: true, req: ['w6s5'],
+      text: 'In der Knochenschlucht liegen Knochen, die größer sind als Hildes Tresen. Bodo baut daraus einen Kartentisch. Irgendwo zwischen den Felsen stampft etwas Großes mit sehr kurzen Armen. „Das ist bestimmt nur Rex’ Onkel“, sagt Bodo.',
+      goal: 'Gegen Bodo und Hilde, mit drei T-Rex im Türstapel: Erreiche Stufe 6.',
+      scn: {target: 6, bots: ['Bodo', 'Hilde'], diff: 'gemuetlich', more: {'T-Rex mit kurzen Armen': 3}},
+      extras: [{t: 'Einen T-Rex besiegen', ok: st => (st.beat || []).includes('T-Rex mit kurzen Armen')}, {t: 'Keine Stufe verlieren', ok: st => !st.lvlLost}],
+      reward: 'title:knochensammler'},
+    {id: 'w6s7', ax: 72, ay: 37, no: '7', type: 'shop', name: 'Bernsteinmarkt', place: 'Harzwäldchen', reqAny: ['w6s6a', 'w6s6b'],
+      text: 'Unter den Harzbäumen hat ein Händler seinen Stand aufgebaut. Alles glänzt gelb: Bernstein mit Mücken, Bernstein mit Farnen, Bernstein mit einem Schlüssel, den seit Jahrmillionen jemand sucht. „Bezahlt wird in Münzen. Bernstein hab ich selbst genug.“',
+      goal: 'Tausche Münzen gegen Rahmen, Titel, Porträts und Hintergründe. Danach geht es hinauf zum Panzerberg.',
+      shop: [{id: 'title:urzeitkenner', price: 30}, {id: 'frame:bernstein', price: 40}, {id: 'portrait:dino', price: 60}, {id: 'bg:urwald', price: 60}], onward: 'Weiter zu Grummel'},
+    {id: 'w6s8', luck: 0.1, face: 'art/monster-glutgnom-grummel.webp', ax: 50, ay: 8, no: '8', type: 'boss', name: 'Der Panzerberg', place: 'Gipfel auf Ilses Panzer', req: ['w6s7'],
+      text: 'Im Krater des Panzerbergs brodelt die Lava, und mittendrin thront Glutgnom Grummel. Er spuckt Funken und lacht, wenn Ilse unter ihm zuckt. „Sodbrennen? Ich bin kein Sodbrennen. Ich bin der König!“ Rex, Bodo und Uschi sitzen schon am Kraterrand und mischen. Wenn Ilse abtaucht, wird es für Grummel ungemütlich.',
+      goal: 'Gegen Rex, Bodo und Uschi. Grummel steckt in der unteren Hälfte des Türstapels: Stufe 16, Feuer. Oben hat er +2, abgetaucht −3. Wer ihn besiegt, gewinnt. Besiegt ihn jemand anderes, hast du verloren. Stufe 10 gewinnt wie gewohnt.',
+      scn: {target: 10, bots: ['Rex', 'Bodo', 'Uschi'], boss: 'Glutgnom Grummel', bossLvl: 16, diff: 'normal'},
+      extras: [{t: 'Grummel selbst besiegen', ok: st => st.bossBy === 0}, {t: 'Grummel besiegen, während Ilse abgetaucht ist', ok: st => st.bossBy === 0 && st.bossDive === 'ab'}],
+      reward: 'portrait:ilse', final: true}
+  ]
 }];
 
 // Welten, die noch kommen: auf der Karte im Nebel zu erahnen (map = späteres Musely-Bild)
@@ -578,8 +658,13 @@ const offerOk = o => o.worlds.every(id => { const p = needPrev(worldById(id)); r
 const OFFERS = [
   {id: 'w4', worlds: ['w4'], n: 'Welt 4', price: '2,49 €'},
   {id: 'w5', worlds: ['w5'], n: 'Welt 5', price: '2,49 €'},
-  {id: 'w45', worlds: ['w4', 'w5'], n: 'Welt 4 und 5', price: '3,99 €'}
+  {id: 'w45', worlds: ['w4', 'w5'], n: 'Welt 4 und 5', price: '3,99 €'},
+  {id: 'w6', worlds: ['w6'], n: 'Welt 6', price: '2,49 €'},
+  {id: 'w56', worlds: ['w5', 'w6'], n: 'Welt 5 und 6', price: '3,99 €'}
 ];
+// Das Paket, das gerade passt: Neue sehen Welt 4 und 5, wer Welt 4 hat, sieht Welt 5 und 6
+const bundleState = o => { const own = id => !!PURCHASE.worlds[id], done = o.worlds.every(own); return {done, part: !done && o.worlds.some(own), wait: !done && !offerOk(o)}; };
+function featuredBundle() { const b = OFFERS.filter(o => o.worlds.length > 1), st = o => bundleState(o); return b.find(o => { const s = st(o); return !s.done && !s.part && !s.wait; }) || b.find(o => !st(o).done) || b[b.length - 1]; }
 // Extras ohne Welt (Gönnerpaket): eigener Eintrag im Kaufspeicher, PURCHASE.extras[id]
 const EXTRAS = {goenner: {n: 'Gönnerpaket', price: '2,99 €'}};
 const ownsExtra = id => !!(PURCHASE.extras && PURCHASE.extras[id]);
@@ -716,6 +801,8 @@ const MISSIONS = [
   {id: 'meer', d: 1, k: 'meer', n: 1, t: 'Besiege ein Meeresmonster', w: 'w4'},
   {id: 'pirat', d: 1, k: 'pirat', n: 1, t: 'Besiege einen Piraten', w: 'w5'},
   {id: 'schatz', d: 1, k: 'dig', n: 1, t: 'Grabe einen Schatz aus', w: 'w5'},
+  {id: 'urzeit', d: 1, k: 'urzeit', n: 1, t: 'Besiege ein Urzeit-Monster', w: 'w6'},
+  {id: 'feuer', d: 1, k: 'feuer', n: 1, t: 'Besiege ein Feuer-Monster', w: 'w6'},
   {id: 'sieg', d: 2, k: 'gamewon', n: 1, t: 'Gewinne eine Partie'},
   {id: 'gross', d: 2, k: 'big', n: 1, t: 'Besiege ein Monster ab Stufe 10'},
   {id: 'sauber', d: 2, k: 'cleanwin', n: 1, t: 'Gewinne eine Partie, ohne eine Stufe zu verlieren'},

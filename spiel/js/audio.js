@@ -315,7 +315,7 @@ const Snd = (() => {
     startMusic() { if (st.music) startMusic(); },
     stopMusic,
     mood(m) { pendingMood = m; },
-    theme(t) { pendingTheme = ['keller', 'wald', 'strand', 'schiff'].includes(t) ? t : 'taverne'; },
+    theme(t) { if (t === 'urwald') t = 'wald'; pendingTheme = ['keller', 'wald', 'strand', 'schiff'].includes(t) ? t : 'taverne'; },
     suspend() { if (ctx && ctx.state === 'running') ctx.suspend(); },
     resume() { if (ctx && ctx.state === 'suspended') ctx.resume(); },
     get ready() { return !!ctx; }

@@ -13,7 +13,8 @@ const ICON = {
     Rosi: 'icons/portrait-rosi.png', Fridolin: 'icons/portrait-fridolin.png', Gustav: 'icons/portrait-gustav.png', Hilde: 'icons/portrait-hilde.png',
     Flora: 'icons/portrait-flora.png', Trudi: 'icons/portrait-trudi.png', Walter: 'icons/portrait-walter.png',
     Bruno: 'icons/portrait-bruno.png', Gesine: 'icons/portrait-gesine.png', Sunny: 'icons/portrait-sunny.png',
-    Walburga: 'icons/portrait-walburga.png', Pepe: 'icons/portrait-pepe.png', Sardella: 'icons/portrait-sardella.png'}
+    Walburga: 'icons/portrait-walburga.png', Pepe: 'icons/portrait-pepe.png', Sardella: 'icons/portrait-sardella.png',
+    Bodo: 'icons/portrait-knappe.png', Rex: 'icons/portrait-dino.png'}
 };
 const DICE = [1, 2, 3, 4, 5, 6].map(n => `icons/wuerfel-${n}.png`);
 const PHASES = ['Tür öffnen', 'Monster herausfordern', 'Raum durchsuchen', 'Abgabe'];
@@ -62,7 +63,10 @@ const BOT_LOOKS = [
   ['hohesee', 'walblau', 'meeresschaum', 'dublonengold', 'korallenrot'], ['sternennacht', 'mitternacht', 'lavendel', 'perlmutt', 'silber'],
   ['abendrot', 'abendrot', 'eichenholz', 'rubin'], ['schatzkammer', 'truhenbeschlag', 'schluesselbund', 'edelsteine', 'gold'],
   ['keiner', 'gold', 'silber', 'bronze', 'rubin', 'smaragd', 'saphir']];
+// Feste Optik für die Figuren aus Welt 6 (Hintergrund, Rahmen)
+const BOT_FIXED = {Bodo: ['urwald', 'farnkranz'], Rex: ['vulkanausbruch', 'knochenkette']};
 function botLook(p) {
+  const fx = BOT_FIXED[p.name]; if (fx) return {bg: ALL_BGS.find(x => x[0] === fx[0]) || BACKDROPS[0], frame: ALL_FRAMES.find(x => x[0] === fx[1]) || FRAMES[0]};
   let h = 0; for (const ch of p.name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const L = BOT_LOOKS[h % BOT_LOOKS.length], fk = L[1 + (h >>> 8) % (L.length - 1)];
   return {bg: ALL_BGS.find(x => x[0] === L[0]) || BACKDROPS[0], frame: ALL_FRAMES.find(x => x[0] === fk) || FRAMES[0]};
@@ -267,7 +271,7 @@ let GAME_ON = false;
 // Tischfläche und Musik der laufenden Partie: im Storymodus von der Welt, im freien Spiel aus den Optionen
 let GAME_TABLE = 'taverne', GAME_THEME = 'taverne';
 // Tischflächen und Musik der Welten werden mit dem Abschluss der Welt freigeschaltet
-const MOOD_WORLD = {keller: 'w2', wald: 'w3', strand: 'w4', schiff: 'w5'};
+const MOOD_WORLD = {keller: 'w2', wald: 'w3', strand: 'w4', schiff: 'w5', urwald: 'w6'};
 const moodOk = v => !MOOD_WORLD[v] || worldReady(MOOD_WORLD[v]);
 // Freies Spiel: Tischfläche und Musik kommen vom gewählten Deck (auch bei einem eigenen Deck, das ja auf einem Deck aufbaut)
 function freeMood(saved, savedTable) {
@@ -275,7 +279,7 @@ function freeMood(saved, savedTable) {
   const t = saved ? savedTable : SET.table; if (t && moodOk(t)) GAME_TABLE = t;
 }
 // Tischdesigns im freien Spiel: die Taverne und jede Welt, die man abgeschlossen hat
-const TABLES = [['taverne', 'Taverne', 'art/hintergrund-tisch.webp'], ['keller', 'Keller', 'art/hintergrund-keller.webp'], ['wald', 'Pilzwald', 'art/hintergrund-wald.webp'], ['strand', 'Strand', 'art/hintergrund-strand.webp'], ['schiff', 'Schiff', 'art/hintergrund-schiff.webp']];
+const TABLES = [['taverne', 'Taverne', 'art/hintergrund-tisch.webp'], ['keller', 'Keller', 'art/hintergrund-keller.webp'], ['wald', 'Pilzwald', 'art/hintergrund-wald.webp'], ['strand', 'Strand', 'art/hintergrund-strand.webp'], ['schiff', 'Schiff', 'art/hintergrund-schiff.webp'], ['urwald', 'Urwald', 'art/hintergrund-urwald.webp']];
 const freeTable = () => { const t = SET.table || ''; if (t && moodOk(t)) return t; const d = deckById(DECK.deck), m = d.unlocked() ? d.mood : 'taverne'; return moodOk(m) ? m : 'taverne'; };
 CHECKPOINT_HANDLER = () => {
   if (SCN) { if (!SCN.fight && !SCN.tut && STORY_RUN) store(K_STORYSAVE, {S, seen: UI.seen, ts: Date.now(), bots: UI.bots, diff: UI.diff, v: APP_VERSION, scn: SCN, st: STORY_RUN.st, table: GAME_TABLE, theme: GAME_THEME}); return; }
@@ -301,6 +305,8 @@ const DECKS = [
     base: strandCount, unlocked: () => worldReady('w4'), lockTxt: 'Das Strand-Deck schaltest du frei, wenn du im Storymodus Welt 4 abschließt.'},
   {id: 'meer', name: 'Meeres-Deck', icon: 'Käpt’n Achtarm', desc: 'Wale, Kraken, Piraten und Seegang, dazu die Schatzkarte: 32 Meereskarten plus alles aus dem Grunddeck, was aufs Meer passt. Mit Schiffsdeck und Piratenmusik.', mood: 'schiff',
     base: meerCount, unlocked: () => worldReady('w5'), lockTxt: 'Das Meeres-Deck schaltest du frei, wenn du im Storymodus Welt 5 abschließt.'},
+  {id: 'urwald', name: 'Urwald-Deck', icon: 'T-Rex mit kurzen Armen', desc: 'Dinos, Mammuts und der Glutgnom, dazu Ilses Tauchgänge: 33 Urwaldkarten plus alles aus dem Grunddeck, was in einen Urwald passt. Mit Urwaldboden und Waldmusik.', mood: 'urwald',
+    base: urwaldCount, unlocked: () => worldReady('w6'), lockTxt: 'Das Urwald-Deck schaltest du frei, wenn du im Storymodus Welt 6 abschließt.'},
   // Freies Deck aus allen freigeschalteten Karten. Startet mit dem Grunddeck; Tischfläche und Musik wählt man selbst (DECK.eigenMood)
   {id: 'eigen', name: 'Eigenes Deck', icon: 'Wütender Gartenzwerg', own: true, desc: 'Deine eigene Zusammenstellung aus allen Karten, die du freigeschaltet hast. Startet mit dem Grunddeck.',
     get mood() { const m = (typeof DECK !== 'undefined' && DECK.eigenMood) || 'taverne'; return moodOk(m) ? m : 'taverne'; }, base: p => p.def, unlocked: () => ownsExtra('goenner'),
@@ -308,7 +314,10 @@ const DECKS = [
 ];
 // Karten einer Welt tauchen in der Kartenliste erst auf, wenn ihr Deck freigeschaltet ist
 // Karten einer Welt ohne Deck (etwa Welt 6, solange sie nicht eingebaut ist) bleiben verborgen
-const cardOpen = c => { if (!c.w) return true; const id = {2: 'keller', 3: 'wald', 4: 'strand', 5: 'meer'}[c.w]; return !!id && deckById(id).unlocked(); };
+// Gezeiten und Ilses Tauchgang in der Kopfleiste: Name, Erklärung, Kurzform
+const TIDE_TXT = {flut: ['Flut', 'Meeresmonster +3, Weglaufen +1', 'Meeresmonster +3 · Weglaufen +1'], ebbe: ['Ebbe', 'Raum durchsuchen bringt einen Schatz', 'Durchsuchen bringt einen Schatz'],
+  oben: ['Ilse oben', 'Feuer-Monster +2, jede dritte Runde taucht sie ab', 'Feuer-Monster +2'], ab: ['Abgetaucht', 'Weglaufen −1, Meeresmonster +3, Feuer-Monster −3', 'Weglaufen −1 · Meer +3 · Feuer −3']};
+const cardOpen = c => { if (!c.w) return true; const id = {2: 'keller', 3: 'wald', 4: 'strand', 5: 'meer', 6: 'urwald'}[c.w]; return !!id && deckById(id).unlocked(); };
 const VARIANTS = [
   ['standard', 'Standard', 'Die ausgewogene Mischung.', (p, b) => b],
   ['monsterjagd', 'Monsterjagd', 'Mehr Kämpfe, kaum Flüche.', (p, b) => !b ? 0 : p.tpl.k === 'monster' ? b + (p.tpl.lvl <= 12 ? 1 : 0) : p.tpl.k === 'curse' ? b - 1 : p.tpl.k === 'enh' ? b + 1 : b],
@@ -386,7 +395,7 @@ function renderDeckPanel() {
     `<p class="hint">Mit − und + legst du fest, wie oft eine Karte im Deck ist (0 bis ${DECK_MAX}). ${d.own ? 'Alle freigeschalteten Karten stehen dir zur Wahl.' : 'Jede Änderung speichert die Mischung unter „Angepasst“. Ein Deck aus allen Karten baust du unter „Eigenes Deck“.'}${GAME_ON && S && S.winner == null ? ' Änderungen gelten ab dem nächsten Spiel.' : ''}</p>`);
 }
 // PC: Zusammenfassung als drei Kartenstapel (Tür, Schatz, Monster) statt Checkliste
-const DOOR_BACK = {keller: 'art/ruecken-tuer-keller.webp', wald: 'art/ruecken-tuer-wald.webp', strand: 'art/ruecken-tuer-strand.webp', schiff: 'art/ruecken-tuer-schiff.webp'};
+const DOOR_BACK = {keller: 'art/ruecken-tuer-keller.webp', wald: 'art/ruecken-tuer-wald.webp', strand: 'art/ruecken-tuer-strand.webp', schiff: 'art/ruecken-tuer-schiff.webp', urwald: 'art/ruecken-tuer-urwald.webp'};
 function deckSumPC(st, d) {
   const door = DOOR_BACK[d.mood] || 'art/ruecken-tuer.webp';
   const mons = POOL.filter(p => p.tpl.k === 'monster' && (DECK.counts[p.tpl.n] || 0) > 0 && ART[p.tpl.n]).sort((a, b) => (DECK.counts[b.tpl.n] - DECK.counts[a.tpl.n]) || (b.tpl.lvl - a.tpl.lvl)).slice(0, 3);
@@ -442,7 +451,7 @@ function setScreen(name) {
   updatePaused();
   Snd.mood(name === 'game' && S && S.combat ? 'combat' : 'tavern');
   Snd.theme(name === 'game' ? GAME_THEME : 'taverne');
-  ['keller', 'wald', 'strand', 'schiff'].forEach(t => $('#app').classList.toggle('tbl-' + t, name === 'game' && GAME_TABLE === t));
+  ['keller', 'wald', 'strand', 'schiff', 'urwald'].forEach(t => $('#app').classList.toggle('tbl-' + t, name === 'game' && GAME_TABLE === t));
   if (name !== 'game') $('#app').classList.remove('flut');
   if (name === 'title') renderTitle();
   if (name === 'setup') setupPrep();
@@ -729,10 +738,10 @@ function renderTop() {
   patch($('#tb-title'), String(S.turn));
   const mid = $('#tb-mid'); mid.setAttribute('aria-label', SCN && SCN.fight ? 'Rätselkampf' : `${SCN ? `Ziel Stufe ${WINLVL()}, ` : ''}Runde ${S.turn}, ${who}${S.phase ? `, Phase: ${PHASES[S.phase - 1]}` : ''}`);
   mid.classList.toggle('mine', S.cur === 0 && S.winner == null);
-  const td = tideNow(), tt = $('#tb-tide');
-  tt.hidden = !td; tt.className = 'tb-tide ' + (td || ''); tt.title = td === 'flut' ? 'Flut: Meeresmonster +3, Weglaufen +1' : 'Ebbe: Raum durchsuchen bringt einen Schatz';
-  if (td) mid.setAttribute('aria-label', mid.getAttribute('aria-label') + (td === 'flut' ? ', Flut' : ', Ebbe'));
-  $('#app').classList.toggle('flut', td === 'flut' && CUR === 'game');
+  const td = tideNow() || diveNow(), tt = $('#tb-tide');
+  tt.hidden = !td; tt.className = 'tb-tide ' + (td || ''); tt.title = TIDE_TXT[td] ? TIDE_TXT[td][0] + ': ' + TIDE_TXT[td][1] : '';
+  if (td) mid.setAttribute('aria-label', mid.getAttribute('aria-label') + ', ' + TIDE_TXT[td][0]);
+  $('#app').classList.toggle('flut', (td === 'flut' || td === 'ab') && CUR === 'game');
   patch($('#phasedots'), ICON.phase.map((src, i) => `<span class="pd ${S.phase === i + 1 ? 'on' : S.phase > i + 1 ? 'done' : ''}"><img src="${src}" alt="${PHASES[i]}" title="${PHASES[i]}" class="${S.phase === i + 1 ? 'on' : S.phase > i + 1 ? 'done' : ''}"><span class="pd-l">${PHASES[i]}</span></span>`).join(''));
   const unread = Math.max(0, S.log.length - W.logSeen), badge = $('#log-badge');
   badge.hidden = unread === 0 || topSheet()?.id === 'log';
@@ -1373,6 +1382,7 @@ function burstAt(sel, n) { const el = $(sel); if (!el) return; const r = el.getB
 FX_HANDLER = (t, d) => {
   switch (t) {
     case 'tide': Snd.sfx(d.flut ? 'wave' : 'ebb'); if (d.flut) buzz([20, 60, 20]); break;
+    case 'dive': Snd.sfx(d.ab ? 'wave' : 'ebb'); if (d.ab) buzz([20, 60, 20]); break;
     case 'seegang': { Snd.sfx('wave'); buzz([30, 80, 30]); const a = $('#app'); a.classList.remove('kipp-l', 'kipp-r'); void a.offsetWidth; a.classList.add(d.left ? 'kipp-l' : 'kipp-r'); setTimeout(() => a.classList.remove('kipp-l', 'kipp-r'), 1300); if (CUR === 'game') toast(`Seegang! Alle geben eine Karte nach ${d.left ? 'links' : 'rechts'} weiter.`); break; }
     case 'dig': Snd.sfx('coin'); if (d.p.human) { banner('Schatz!', 'good'); burstAt('#hand', 24); } break;
     case 'newgame': W.reset(); break;
@@ -1953,7 +1963,7 @@ function showStoryEnd(res) {
     `<ul class="st-goals">${goals.map(([t, ok]) => `<li class="${ok ? 'ok' : ''}">${starSvg(ok)}<span>${esc(t)}</span></li>`).join('')}</ul>` +
     (res.coins ? `<p class="se-coins">${coinImg}+${res.coins} Münzen</p>` : '') +
     res.rewards.map(r => `<p class="se-reward">Neu: ${esc(cosmeticName(r))}</p>`).join('') +
-    (res.worldDone ? `<p class="se-outro">${esc(worldById(st.world).outro)}</p>` + (worldById(st.world).unlocks ? `<p class="se-reward">Fürs freie Spiel freigeschaltet: ${esc(worldById(st.world).unlocks.join(', '))}</p>` : '') : '') +
+    (res.worldDone ? (worldById(st.world).outroImg ? `<img class="se-scene" src="${worldById(st.world).outroImg}" alt="">` : '') + `<p class="se-outro">${esc(worldById(st.world).outro)}</p>` + (worldById(st.world).unlocks ? `<p class="se-reward">Fürs freie Spiel freigeschaltet: ${esc(worldById(st.world).unlocks.join(', '))}</p>` : '') : '') +
     `<div class="acts"><button type="button" class="btn primary" data-go="storymap">Zur Karte</button><button type="button" class="btn" data-go="again">Nochmal</button></div></div>`;
   endOnTable(el); document.body.appendChild(el);
   if (w) { let k = 0; const iv = setInterval(() => { Particles.burst(Math.random() * innerWidth, innerHeight * 0.25, 18, 1.4); if (++k > 4) clearInterval(iv); }, 280); }
@@ -2161,6 +2171,8 @@ function runTip(p){
   });
   if(fl) rows.push({l:'Flut',v:'+1'});
   if(p.sand) rows.push({l:'Sand in der Badehose',v:'−2'});
+  if(p.tar) rows.push({l:'Teer an den Stiefeln',v:'−1'});
+  if(isAb()){ const dr=diveRunMod(p); p.eq.forEach(i=>{ if(i.diveDry && usable(p,i)) rows.push({l:`${i.n}: wasserdicht`,v:'0'}); if(i.diveRun && usable(p,i)) rows.push({l:`${i.n} beim Tauchen`,v:sign(i.diveRun)}); }); if(!p.eq.some(i=>i.diveDry && usable(p,i))) rows.push({l:'Ilse ist abgetaucht',v:'−1'}); }
   const b=runBonus(p), need=5-b, pc=Math.round(Math.max(0,Math.min(6,7-need))/6*100);
   const n=[];
   if(hasCls(p,'priester')) n.push('Exorzist: Untote verfolgen dich nie.');
@@ -2917,12 +2929,13 @@ document.addEventListener('keydown', e => {
 });
 // Flüche, die gerade an einem Spieler hängen (bleiben über den Zug hinaus)
 function lastingCurses(p) {
-  const nm = k => (p.curses && p.curses[k]) || {chill: 'Kellerkälte', spore: 'Sporenwolke', sun: 'Sonnenbrand', sand: 'Sand in der Badehose'}[k];
+  const nm = k => (p.curses && p.curses[k]) || {chill: 'Kellerkälte', spore: 'Sporenwolke', sun: 'Sonnenbrand', sand: 'Sand in der Badehose', tar: 'Teer an den Stiefeln'}[k];
   const out = [];
   if (p.chill) out.push({n: nm('chill'), t: `Im nächsten Kampf −${p.chill}.`});
   if (p.spore) out.push({n: nm('spore'), t: `−${p.spore} in jedem Kampf, auch als Helfer, bis ein Kampf gewonnen ist.`});
   if (p.sun) out.push({n: nm('sun'), t: '−1 in jedem Kampf und niemand hilft, bis ein Kampf gewonnen ist. Sonnencreme hilft sofort.'});
   if (p.sand) out.push({n: nm('sand'), t: 'Weglaufen −2, bis zum nächsten Stufenaufstieg.'});
+  if (p.tar) out.push({n: nm('tar'), t: 'Weglaufen −1, bis ein Kampf gewonnen ist.'});
   return out;
 }
 function curseTipHTML(p) {
@@ -2945,8 +2958,8 @@ function renderPCG() {
   patch($('#gme'), seatHTML(p));
   // Phasen deines Zugs links am Tisch
   const who = S.winner != null ? 'Spiel vorbei' : mine ? 'Dein Zug' : `${esc(P(S.cur).name)} ist am Zug`;
-  const td = tideNow();
-  patch($('#gphase'), `<span class="gp-h">${who} · Runde ${S.turn}</span>${td ? `<span class="gp-tide ${td}" title="${td === 'flut' ? 'Flut: Meeresmonster +3, Weglaufen +1' : 'Ebbe: Raum durchsuchen bringt einen Schatz'}"><i class="tb-tide ${td}"></i>${td === 'flut' ? 'Flut' : 'Ebbe'}<small>${td === 'flut' ? 'Meeresmonster +3 · Weglaufen +1' : 'Durchsuchen bringt einen Schatz'}</small></span>` : ''}<ol>${ICON.phase.map((src, i) => `<li class="${S.phase === i + 1 ? 'on' : S.phase > i + 1 ? 'done' : ''}"><img src="${src}" alt=""><span>${PHASES[i]}</span></li>`).join('')}</ol>`);
+  const td = tideNow() || diveNow();
+  patch($('#gphase'), `<span class="gp-h">${who} · Runde ${S.turn}</span>${td ? `<span class="gp-tide ${td}" title="${TIDE_TXT[td][0]}: ${TIDE_TXT[td][1]}"><i class="tb-tide ${td}"></i>${TIDE_TXT[td][0]}<small>${TIDE_TXT[td][2]}</small></span>` : ''}<ol>${ICON.phase.map((src, i) => `<li class="${S.phase === i + 1 ? 'on' : S.phase > i + 1 ? 'done' : ''}"><img src="${src}" alt=""><span>${PHASES[i]}</span></li>`).join('')}</ol>`);
   // Stapel, zuletzt abgelegt und Menü rechts am Tisch
   patch($('#gdeck'), `<div class="gd-tools"><button type="button" class="iconbtn" data-go="pause" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>${$('#btn-sound').outerHTML.replace('id="btn-sound"', '')}</div>` +
     `<div class="gd-pile"><span class="back door"></span><span class="back door"></span><span class="back door"></span><small>Tür · ${S.door.length}</small></div>` +
@@ -3398,7 +3411,7 @@ function premiumHTML() {
   const offer = (o, extra) => {
     const done = o.worlds.every(own), part = !done && o.worlds.length > 1 && o.worlds.some(own), wait = !done && !offerOk(o), off = done || part || wait;
     const wname = o.worlds.map(id => worldById(id).name).join(' und '), prev = wait && needPrev(worldById(o.worlds[0]));
-    const txt = part ? 'Ein Teil gehört dir schon, hol dir einfach die andere Welt einzeln' : wait ? `Erst nach ${prev ? wLabel(prev) : 'der Welt davor'} erhältlich, oder im Paket` : o.worlds.length > 1 ? 'Beide Kaufwelten mit allen Stationen, Karten und Belohnungen' : 'Neue Stationen, Karten, Sonderregeln und Belohnungen';
+    const txt = part ? 'Ein Teil gehört dir schon, hol dir einfach die andere Welt einzeln' : wait ? `Erst nach ${prev ? wLabel(prev) : 'der Welt davor'} erhältlich, oder im Paket` : o.worlds.length > 1 ? 'Zwei Kaufwelten mit allen Stationen, Karten und Belohnungen' : 'Neue Stationen, Karten, Sonderregeln und Belohnungen';
     return `<button type="button" class="pr-item${done ? ' owned' : ''}${off && !done ? ' wait' : ''}${extra && extra.best && !off ? ' best' : ''}" ${off ? 'disabled' : `data-buyworld="${o.worlds[0]}"`}>` +
       `<span class="pr-pic${o.worlds.length > 1 ? ' duo' : ''}">${o.worlds.map(id => `<img src="${wimg(id)}" alt="">`).join('')}</span>` +
       `<span class="pr-t"><small>${o.worlds.length > 1 ? 'Paket' : 'Welt ' + o.worlds[0].slice(1)}</small><b>${esc(wname)}</b><em>${txt}</em></span>` +
@@ -3407,7 +3420,7 @@ function premiumHTML() {
   const soon = (ic, kind, title, txt) => `<button type="button" class="pr-item soon" data-soon="${esc(title)} kommt bald in den Shop."><span class="pr-pic ic">${ic}</span><span class="pr-t"><small>${kind}</small><b>${title}</b><em>${txt}</em></span><span class="pr-price">Bald</span></button>`;
   const g = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   return `<section class="pr-panel"><header class="pr-head"><img src="${new URL('art/shop-kissen-mini.webp', document.baseURI).href}" alt=""><div><h2>Shop</h2><p>Unterstütze Plundo und hol dir mehr Abenteuer.</p></div></header>` +
-    `<div class="pr-list"><span class="pr-lbl">Welten</span>${offer(OFFERS[2], {best: true})}${offer(OFFERS[0])}${offer(OFFERS[1])}` +
+    `<div class="pr-list"><span class="pr-lbl">Welten</span>${offer(featuredBundle(), {best: true})}${OFFERS.filter(o => o.worlds.length === 1).map(o => offer(o)).join('')}` +
     `<span class="pr-lbl">Extras</span>` +
     soon(g('<path d="M4 4l16 16 M9.5 5H19v9.5 M5 9v10h10" />'), 'Komfort', 'Werbefrei', 'Spielen ohne Werbung, einmal kaufen, für immer') +
     `<button type="button" class="pr-item${ownsExtra('goenner') ? ' owned' : ''}" data-goenner><span class="pr-pic ic">${g('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z" />')}</span><span class="pr-t"><small>Unterstützer</small><b>Gönnerpaket</b><em>Eigenes Deck aus allen Karten, Tisch und Musik frei wählbar</em></span><span class="pr-price">${ownsExtra('goenner') ? 'Gekauft' : esc(extraPrice('goenner'))}</span></button>` +
@@ -3428,7 +3441,7 @@ function premiumPCHTML() {
     star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z" />'
   };
   const map = id => new URL(`art/karte-welt${id.slice(1)}.webp`, document.baseURI).href;
-  const FOCUS = {w4: '50% 46%', w5: '55% 62%'};
+  const FOCUS = {w4: '50% 46%', w5: '55% 62%', w6: '50% 40%'};
   const state = o => {
     const done = o.worlds.every(own), part = !done && o.worlds.length > 1 && o.worlds.some(own), wait = !done && !offerOk(o);
     return {done, part, wait, off: done || part || wait, prev: wait && needPrev(worldById(o.worlds[0]))};
@@ -3439,11 +3452,11 @@ function premiumPCHTML() {
     : `<button type="button" class="ps-btn buy${big ? ' big' : ''}" data-buyworld="${o.worlds[0]}">${big ? 'Für ' : ''}${esc(offerPrice(o))}${big ? ' kaufen' : ''}</button>`;
   // Streichpreis fürs Paket: Summe der Einzelpreise im selben Format, nur wenn sich die Preise sauber lesen lassen
   const num = t => { const m = String(t).match(/(\d+)[.,](\d{2})/); return m ? +m[1] + m[2] / 100 : null; };
-  const single = OFFERS.filter(o => o.worlds.length === 1).map(offerPrice), sum = single.map(num);
-  const was = sum.every(x => x != null) ? single[0].replace(/(\d+)[.,](\d{2})/, (sum.reduce((a, b) => a + b, 0)).toFixed(2).replace('.', single[0].includes(',') ? ',' : '.')) : '';
   const stCount = id => (worldById(id).stations || []).length;
-  // Paket
-  const B = OFFERS.find(o => o.worlds.length > 1), bs = state(B);
+  // Paket: das, das gerade passt
+  const B = featuredBundle(), bs = state(B);
+  const single = B.worlds.map(id => offerPrice(OFFERS.find(o => o.worlds.length === 1 && o.worlds[0] === id))), sum = single.map(num);
+  const was = sum.every(x => x != null) ? single[0].replace(/(\d+)[.,](\d{2})/, (sum.reduce((a, b) => a + b, 0)).toFixed(2).replace('.', single[0].includes(',') ? ',' : '.')) : '';
   const hero = `<article class="ps-hero${bs.off ? ' is-off' : ''}">` +
     `<div class="ps-hero-art">${B.worlds.map(id => `<span style="background-image:url('${map(id)}');background-position:${FOCUS[id] || '50% 50%'}"></span>`).join('')}</div>` +
     `<div class="ps-hero-body"><span class="ps-kicker">${bs.off ? 'Paket' : 'Bestes Angebot · Paket'}</span>` +
