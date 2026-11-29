@@ -660,28 +660,30 @@ function ruleOnce(key,t){ if(UI.seen[key]) return; UI.seen[key]=true; rule(t); }
 /* ================= Decks ================= */
 function mk(def, deck){ return Object.assign({uid:UID++, deck}, def); }
 // Kartenpool: jede Karte einmal als Vorlage, mit empfohlener Stückzahl
-/* Welt 6 (Ilses Urwald): nur im Urwald-Deck. urzeit und feuer = Monster-Merkmale. Sonderregel: Ilse taucht ab
-   (Runde 1 und 2 oben, Runde 3 abgetaucht usw.): oben Feuer +2; abgetaucht Weglaufen −1, Meer +3, Feuer −3. */
+/* Welt 6 (Ilses Urwald): nur im Urwald-Deck. Merkmale urzeit (Dinos), eiszeit (Fell), feuer. Sonderregel Ereignisse:
+   Jede dritte Runde bricht der Vulkan aus oder Ilse taucht ab (zufällig, eine Runde vorher angekündigt).
+   Vulkan: Feuer +3, Urzeit +2, Eiszeit −2. Abgetaucht: Feuer −3, Eiszeit +2, Weglaufen −1.
+   Einzelne Monster reagieren selbst: abMod (abgetaucht +n), vulkanMod (Vulkan +n), vulkanFlee (Vulkan: automatisch entkommen). */
 const MONSTERS_W6 = [
-  {n:'Dodo-Bande',urzeit:true,lvl:1,tr:1,x:2,run:1,bad:{t:'hand',n:1},txt:'Immer zu dritt und fällt auf jeden Trick herein: Weglaufen +1.',badTxt:'Sie trampeln über deine Karten: Wirf 1 zufällige Handkarte ab.'},
-  {n:'Urzeit-Mücke im Bernstein',urzeit:true,lvl:1,tr:1,undead:true,bad:{t:'lvl',n:1},txt:'Untot. Seit Millionen Jahren tot, sticht aber trotzdem.',badTxt:'Verliere 1 Stufe.'},
+  {n:'Dodo-Bande',lvl:1,tr:1,x:2,run:1,bad:{t:'hand',n:1},txt:'Immer zu dritt und fällt auf jeden Trick herein: Weglaufen +1.',badTxt:'Sie trampeln über deine Karten: Wirf 1 zufällige Handkarte ab.'},
+  {n:'Urzeit-Mücke im Bernstein',lvl:1,tr:1,undead:true,bad:{t:'lvl',n:1},txt:'Untot. Seit Millionen Jahren tot, sticht aber trotzdem.',badTxt:'Verliere 1 Stufe.'},
   {n:'Raptor mit Rollschuhen',urzeit:true,lvl:2,tr:1,run:-2,bad:{t:'slot',s:'schuhe'},txt:'Rasend schnell: Weglaufen −2.',badTxt:'Er will deine Schuhe für die nächste Runde: Verliere dein Schuhwerk.'},
   {n:'Junger Rentner-Ritter',lvl:2,tr:1,vs:{cls:'krieger',val:2},bad:{t:'hand',n:1},txt:'Noch Knappe, die Rüstung drei Nummern zu groß. Will es jedem Krieger beweisen: +2 gegen Krieger.',badTxt:'Er hält dir einen langen Vortrag: Wirf 1 zufällige Handkarte ab.'},
-  {n:'Flugsaurier-Paketdienst',urzeit:true,lvl:3,tr:1,bad:{t:'slot',s:'kopf'},txt:'Liefert Steine aus der Luft, nie an die richtige Adresse.',badTxt:'Ein Paket landet auf deinem Kopf: Verliere deine Kopfbedeckung.'},
-  {n:'Riesenlibelle mit Brille',urzeit:true,lvl:3,tr:1,vs:{cls:'dieb',val:2},bad:{t:'cheap'},txt:'Sieht mit der Brille jeden Taschendieb: +2 gegen Diebe.',badTxt:'Sie nimmt deinen billigsten Gegenstand genauer unter die Lupe und behält ihn.'},
+  {n:'Flugsaurier-Paketdienst',feuer:true,lvl:3,tr:1,bad:{t:'slot',s:'kopf'},txt:'Liefert glühende Lavabrocken aus dem Panzerberg, nie an die richtige Adresse.',badTxt:'Ein Paket landet auf deinem Kopf: Verliere deine Kopfbedeckung.'},
+  {n:'Riesenlibelle mit Brille',vulkanFlee:true,lvl:3,tr:1,vs:{cls:'dieb',val:2},bad:{t:'cheap'},txt:'Sieht mit der Brille jeden Taschendieb: +2 gegen Diebe. Bricht der Vulkan aus, fliegt sie davon: Du entkommst automatisch.',badTxt:'Sie nimmt deinen billigsten Gegenstand genauer unter die Lupe und behält ihn.'},
   {n:'Diplodocus-Knötchen',urzeit:true,lvl:4,tr:1,vs:{race:'halbling',val:2},bad:{t:'lvl',n:1},txt:'Noch zu klein für die guten Früchte und darum schlecht gelaunt. Neidisch auf alle, die klettern können: +2 gegen Kobolde.',badTxt:'Er tritt dir vor Wut auf den Fuß: Verliere 1 Stufe.'},
-  {n:'Riesenfaultier',urzeit:true,lvl:4,tr:1,run:5,bad:{t:'lvl',n:1},txt:'So langsam, dass Weglaufen fast immer klappt: Weglaufen +5.',badTxt:'Es schläft auf dir ein: Verliere 1 Stufe.'},
-  {n:'Glyptodon-Panzerfahrer',urzeit:true,lvl:5,tr:1,vs:{race:'zwerg',val:3},bad:{t:'slot',s:'ruestung'},txt:'Ein Panzer auf dem Panzer. Zwerge kommen mit ihren Äxten nicht durch: +3 gegen Zwerge.',badTxt:'Er rollt über dich drüber: Verliere deine Rüstung.'},
+  {n:'Riesenfaultier',abMod:4,lvl:4,tr:1,run:5,bad:{t:'lvl',n:1},txt:'So langsam, dass Weglaufen fast immer klappt: Weglaufen +5. Taucht Ilse ab, wird es nass und grantig: +4.',badTxt:'Es schläft auf dir ein: Verliere 1 Stufe.'},
+  {n:'Glyptodon-Panzerfahrer',eiszeit:true,lvl:5,tr:1,vs:{race:'zwerg',val:3},bad:{t:'slot',s:'ruestung'},txt:'Ein Panzer auf dem Panzer. Zwerge kommen mit ihren Äxten nicht durch: +3 gegen Zwerge.',badTxt:'Er rollt über dich drüber: Verliere deine Rüstung.'},
   {n:'Fleischfressende Riesenpflanze',lvl:5,tr:1,run:-2,bad:{t:'hand',n:2},txt:'Lockt mit süßem Duft: Weglaufen −2.',badTxt:'Sie verdaut deine Karten: Wirf 2 zufällige Handkarten ab.'},
   {n:'Panzer-Putz-Goblins',lvl:6,tr:2,run:-1,bad:{t:'cheap',n:2},txt:'Verehren Ilse wie eine Göttin und jagen jeden, der den Urwald schmutzig macht: Weglaufen −1.',badTxt:'Sie schrubben dir deine 2 billigsten Gegenstände weg.'},
   {n:'Lava-Lurch',feuer:true,lvl:6,tr:2,bad:{t:'hands'},txt:'Grummels Haustier aus dem Panzerberg.',badTxt:'Er verbrennt dir die Finger: Verliere alles, was du in den Händen hältst.'},
-  {n:'Mammut im Wollpulli',urzeit:true,lvl:7,tr:2,run:-1,bad:{t:'lvl',n:1},txt:'Von Oma gestrickt, kratzt fürchterlich und macht schlechte Laune: Weglaufen −1.',badTxt:'Es umarmt dich mit dem kratzigen Pulli: Verliere 1 Stufe.'},
+  {n:'Mammut im Wollpulli',eiszeit:true,lvl:7,tr:2,run:-1,bad:{t:'lvl',n:1},txt:'Von Oma gestrickt, kratzt fürchterlich und macht schlechte Laune: Weglaufen −1.',badTxt:'Es umarmt dich mit dem kratzigen Pulli: Verliere 1 Stufe.'},
   {n:'Triceratops-Türsteher',urzeit:true,lvl:7,tr:2,vs:{cls:'zauberer',val:3},bad:{t:'lvl',n:1},txt:'„Du kommst hier nicht rein.“ Auf Zaubertricks fällt er nicht herein: +3 gegen Zauberer.',badTxt:'Verliere 1 Stufe.'},
-  {n:'Höhlenbär im Winterschlaf',urzeit:true,lvl:8,tr:2,noHelp:true,bad:{t:'lvl',n:2},txt:'Wer ihn weckt, hat ein Problem: Niemand darf helfen.',badTxt:'Verliere 2 Stufen.'},
+  {n:'Höhlenbär im Winterschlaf',vulkanMod:5,lvl:8,tr:2,noHelp:true,bad:{t:'lvl',n:2},txt:'Wer ihn weckt, hat ein Problem: Niemand darf helfen. Bricht der Vulkan aus, ist er hellwach: +5.',badTxt:'Verliere 2 Stufen.'},
   {n:'Stegosaurus mit Kakteenrücken',urzeit:true,lvl:9,tr:2,puff:3,bad:{t:'hand',n:2},txt:'Kuscheln verboten: +3, wenn dir jemand hilft.',badTxt:'Du greifst in die Stacheln: Wirf 2 zufällige Handkarten ab.'},
-  {n:'Säbelzahntiger mit Zahnspange',urzeit:true,lvl:10,tr:3,vs:{race:'elf',val:3},bad:{t:'lvl',n:2},txt:'Lispelt beim Brüllen, ist aber trotzdem gefährlich: +3 gegen Elfen.',badTxt:'Verliere 2 Stufen.'},
+  {n:'Säbelzahntiger mit Zahnspange',eiszeit:true,lvl:10,tr:3,vs:{race:'elf',val:3},bad:{t:'lvl',n:2},txt:'Lispelt beim Brüllen, ist aber trotzdem gefährlich: +3 gegen Elfen.',badTxt:'Verliere 2 Stufen.'},
   {n:'T-Rex mit kurzen Armen',urzeit:true,lvl:12,tr:3,np:3,bad:{t:'lvl',n:2},txt:'Kommt an keinen Gegenstand heran und wird darum nur noch wütender. Verfolgt niemanden bis Stufe 3.',badTxt:'Verliere 2 Stufen.'},
-  {n:'Bernstein-Golem',lvl:14,tr:3,np:4,bad:{t:'multi',l:[{t:'best'},{t:'lvl',n:1}]},txt:'Aus versteinertem Harz, in seinem Bauch stecken Insekten, ein Mini-Dino und verlorene Sachen. Verfolgt niemanden bis Stufe 4.',badTxt:'Er schließt deinen besten Gegenstand für immer ein und du verlierst 1 Stufe.'},
+  {n:'Bernstein-Golem',feuer:true,lvl:14,tr:3,np:4,bad:{t:'multi',l:[{t:'best'},{t:'lvl',n:1}]},txt:'Aus Harz, das im Panzerberg von innen glüht. In seinem Bauch stecken Insekten, ein Mini-Dino und verlorene Sachen. Verfolgt niemanden bis Stufe 4.',badTxt:'Er schließt deinen besten Gegenstand für immer ein und du verlierst 1 Stufe.'},
   {n:'Glutgnom Grummel',feuer:true,lvl:16,tr:4,up:2,np:5,bad:{t:'death'},txt:'Herrscht im Panzerberg und brennt Ilse wie Sodbrennen. Bringt 2 Stufen. Verfolgt niemanden bis Stufe 5.',badTxt:'Er grillt dich: Du bist tot.'}
 ].map(m=>Object.assign({w:6},m));
 // Dino-Ei: Türkarte. Kommt sie in einen Kampf, schlüpft per Würfel ein Dino (frisch geschlüpft −2)
@@ -704,13 +706,16 @@ const ONESHOTS_W6 = [
 // Was aus dem Grunddeck mit in den Urwald darf (Name -> Stückzahl); Schätze kommen fast alle mit
 const URWALD_GRUND = {'Pechsträhne':1,'Windböe':1,'Rost':1,'Identitätskrise':1,'Taschendieb-Gnom':1};
 function urwaldCount(p){ if(p.tpl.w===6) return p.wdef; if(p.tpl.w) return 0; if(p.deck==='tr') return trCount(p,6); if(p.tpl.k==='monster'||p.tpl.k==='curse') return URWALD_GRUND[p.tpl.n]||0; return p.def; }
-// Ilse taucht ab: null ohne Urwaldkarten, sonst 'oben' oder 'ab' (jede dritte Runde)
-function diveNow(){ if(!S || !S.dive) return null; return S.turn%3===0 ? 'ab' : 'oben'; }
+// Urwald-Ereignisse: null ohne Urwaldkarten. Jede dritte Runde 'vulkan' oder 'ab', die Runde davor die Warnung 'warn-vulkan' / 'warn-ab'
+const URW_EV = ['vulkan','ab'];
+function pickUrwEvent(){ S.urwEv = URW_EV[rnd(2)]; }
+function diveNow(){ if(!S || !S.dive) return null; if(!S.urwEv) S.urwEv='ab'; const m=S.turn%3; return m===0 ? S.urwEv : m===2 ? 'warn-'+S.urwEv : null; }
 const isAb = () => diveNow()==='ab';
-const isOben = () => diveNow()==='oben';
+const isVulkan = () => diveNow()==='vulkan';
+const URW_TXT = {vulkan:'Feuer-Monster +3, Urzeit-Monster +2, Eiszeit-Monster −2', ab:'Feuer-Monster −3, Eiszeit-Monster +2, Weglaufen −1'};
 const diveRunMod = p => !isAb() ? 0 : (p.eq.some(i=>i.diveDry && usable(p,i)) ? 0 : -1) + p.eq.reduce((s,i)=>s+(i.diveRun && usable(p,i) ? i.diveRun : 0),0);
-// Hitze und Wasser je nach Ilses Stand
-const diveMonMod = c => (c.feuer ? (isOben() ? 2 : isAb() ? -3 : 0) : 0) + (c.meer && isAb() ? 3 : 0);
+// Hitze und Wasser je nach Ereignis
+const diveMonMod = c => { const v=isVulkan(), a=isAb(); if(!v && !a) return 0; return (c.feuer ? (v?3:-3) : 0) + (c.urzeit && v ? 2 : 0) + (c.eiszeit ? (v?-2:2) : 0) + (c.meer && a ? 3 : 0) + (a && c.abMod ? c.abMod : 0) + (v && c.vulkanMod ? c.vulkanMod : 0); };
 function cardPool(){
   const P=[], add=(tpl,deck,def)=>P.push({tpl,deck,def});
   MONSTERS.forEach(m=>add(Object.assign({k:'monster'},m),'door',m.x||1));
@@ -904,7 +909,7 @@ function sideStrength(C){
   const parts=[{l:`${f.human?'Deine':f.name+'s'} Stufe`,v:f.lvl,keep:true},{l:`${f.human?'Deine':f.name+'s'} Gegenstände`,v:itemBonus(f)}];
   if(C.h!=null){ const h=P(C.h); s+=power(h); parts.push({l:`Helfer: ${h.human?'du':h.name} (Stufe ${h.lvl} + Gegenst.)`,v:power(h)}); }
   const sides=[f, C.h!=null?P(C.h):null];
-  [['und','undead','gegen Untote'],['pilzb','pilz','gegen Pilze'],['meerb','meer','gegen Meeresmonster'],['piratb','pirat','gegen Piraten'],['tiefb','tiefsee','gegen Tiefseemonster'],['urzb','urzeit','gegen Urzeit-Monster']].forEach(([k,tag,l])=>{ if(C.mons.some(m=>m.c[tag])) sides.forEach(q=>q && q.eq.forEach(i=>{ if(i[k] && usable(q,i)){ const v=i[k]-(i.b||0); s+=v; parts.push({l:`${i.n} ${l}`,v}); } })); });
+  [['und','undead','gegen Untote'],['pilzb','pilz','gegen Pilze'],['meerb','meer','gegen Meeresmonster'],['piratb','pirat','gegen Piraten'],['tiefb','tiefsee','gegen Tiefseemonster'],['urzb','urzeit','gegen Urzeit-Monster'],['urzb','eiszeit','gegen Eiszeit-Monster']].forEach(([k,tag,l])=>{ if(C.mons.some(m=>m.c[tag])) sides.forEach(q=>q && q.eq.forEach(i=>{ if(i[k] && usable(q,i)){ const v=i[k]-(i.b||0); s+=v; parts.push({l:`${i.n} ${l}`,v}); } })); });
   sides.forEach(q=>{ if(q && q.spore){ s-=q.spore; parts.push({l:`Sporenwolke (${q.human?'du':q.name})`,v:-q.spore}); } });
   sides.forEach(q=>{ if(q && q.sun){ s-=1; parts.push({l:`Sonnenbrand (${q.human?'du':q.name})`,v:-1}); } });
   if(hasCls(f,'krieger') && C.h==null){ s+=3; parts.push({l:'Krieger: allein stark',v:3}); }
@@ -921,7 +926,7 @@ function monStrength(C){
     if(isFlut() && m.c.meer){ v+=3; parts.push({l:'Flut (Meer)',v:3}); }
     if(m.c.puff && C.h!=null){ v+=m.c.puff; parts.push({l:'Bläst sich auf (Helfer da)',v:m.c.puff}); }
     if(isFlut() && m.c.soft){ v-=m.c.soft; parts.push({l:'Flut weicht ihn auf',v:-m.c.soft}); }
-    const dm=diveMonMod(m.c); if(dm){ v+=dm; parts.push({l: m.c.feuer ? (dm>0 ? 'Ilse oben: der Panzerberg qualmt' : 'Ilse abgetaucht: die Lava zischt aus') : 'Ilse abgetaucht (Meer)',v:dm}); }
+    const dm=diveMonMod(m.c); if(dm){ v+=dm; parts.push({l: isVulkan() ? 'Vulkanausbruch' : 'Ilse abgetaucht',v:dm}); }
     s+=v;
   });
   C.mB.forEach(b=>{ s+=b.v; parts.push(b); });
@@ -994,7 +999,7 @@ function newGame(allBots){
   if(sc && sc.boss) placeBoss(sc.boss, sc.bossLvl);
   S.tides = !!(sc && sc.tides) || [...S.door,...S.tr].some(c=>c.w===4); S.spring = !!(sc && sc.spring);
   S.dive = !!(sc && sc.dive) || [...S.door,...S.tr].some(c=>c.w===6);
-  if(S.dive) log('Ilse schwimmt mit euch übers Meer: Runde 1 und 2 bleibt sie oben, in Runde 3 taucht sie ab, und so weiter.','sys');
+  if(S.dive){ pickUrwEvent(); log('Auf Ilses Rücken ist es nie lange ruhig: Jede dritte Runde bricht der Vulkan aus oder Ilse taucht ab. Eine Runde vorher gibt es eine Warnung.','sys'); }
   if(S.tides) log(S.spring ? 'Springflut: In dieser Partie ist jede Runde Flut. Meeresmonster +3, Weglaufen +1.' : 'Am Strand wechseln Ebbe und Flut mit jeder Runde. Runde 1 ist Ebbe.','sys');
   S.players.forEach(p=>{
     if(p.id===0 && sc && sc.start) applyStart(p, sc.start);
@@ -1131,7 +1136,11 @@ async function gameLoop(t){
     up.forEach(q=>{ if(q.sand){ q.sand=0; log(`${nm(q)} ${V(q,'schüttelst','schüttelt')} den Sand aus der Badehose.`,'good'); } });
     if(S.winner!=null || t!==TOKEN) break;
     S.cur=(S.cur+1)%S.players.length;
-    if(S.cur===0 && S.dive){ const ab=(S.turn+1)%3===0, was=S.turn%3===0; if(ab || was){ log(ab ? `Runde ${S.turn+1}: Ilse taucht ab! Weglaufen −1, Meeresmonster +3, Feuer-Monster −3.` : `Runde ${S.turn+1}: Ilse taucht wieder auf. Feuer-Monster +2.`,'sys'); fx('dive',{ab}); ruleOnce('dive','Ilse taucht ab: Zwei Runden schwimmt sie oben (Feuer-Monster +2), jede dritte Runde taucht sie ab: Weglaufen −1, Meeresmonster +3, Feuer-Monster −3.'); } }
+    if(S.cur===0 && S.dive){ const nt=S.turn+1, m=nt%3;
+      if(m===2){ pickUrwEvent(); log(S.urwEv==='vulkan' ? `Runde ${nt}: Der Panzerberg grollt und qualmt. Nächste Runde bricht der Vulkan aus!` : `Runde ${nt}: Ilse holt tief Luft. Nächste Runde taucht sie ab!`,'sys'); fx('urwarn',{ev:S.urwEv}); }
+      else if(m===0){ log(S.urwEv==='vulkan' ? `Runde ${nt}: Der Vulkan bricht aus! ${URW_TXT.vulkan}.` : `Runde ${nt}: Ilse taucht ab! ${URW_TXT.ab}.`,'sys'); fx('dive',{ab:S.urwEv==='ab', ev:S.urwEv}); ruleOnce('urwev','Ereignisse im Urwald: Jede dritte Runde bricht der Vulkan aus ('+URW_TXT.vulkan+') oder Ilse taucht ab ('+URW_TXT.ab+'). Es gilt für eine Runde und wird eine Runde vorher angekündigt.'); }
+      else if(m===1 && nt>1) log(S.urwEv==='vulkan' ? `Runde ${nt}: Die Asche legt sich, im Urwald wird es wieder ruhig.` : `Runde ${nt}: Ilse taucht wieder auf, das Wasser läuft ab.`,'sys');
+    }
     if(S.cur===0){ S.turn++; if(S.tides && !S.spring){ const fl=isFlut(); log(fl ? `Runde ${S.turn}: Die Flut kommt! Meeresmonster +3, Weglaufen +1.` : `Runde ${S.turn}: Ebbe. Das Watt liegt frei: Wer den Raum durchsucht, zieht einen Schatz.`,'sys'); fx('tide',{flut:fl}); ruleOnce('tide','Ebbe und Flut: Bei Flut haben Meeresmonster +3 und Weglaufen klappt mit +1. Bei Ebbe bringt „Raum durchsuchen“ einen Schatz statt einer Türkarte.'); } }
     if(S.turn>400){ log('Abbruch nach 400 Runden.','sys'); break; }
   }
@@ -1251,7 +1260,7 @@ function hintStart(p){
   if(p.sun) h.push(p.hand.some(c=>c.cream) ? 'Du hast Sonnenbrand und Sonnencreme auf der Hand: Creme dich ein, dann hilft dir auch wieder jemand.' : 'Mit Sonnenbrand hast du −1 in jedem Kampf, und niemand hilft dir, bis du einen Kampf gewinnst.');
   if(p.sand) h.push('Sand in der Badehose: Weglaufen −2, bis du eine Stufe aufsteigst.');
   if(p.tar) h.push('Teer an den Stiefeln: Weglaufen −1, bis du einen Kampf gewinnst.');
-  if(S.dive) h.push(isAb() ? 'Ilse ist abgetaucht: Weglaufen −1, Meeresmonster +3, Feuer-Monster −3.' : 'Ilse schwimmt oben: Feuer-Monster haben +2. Jede dritte Runde taucht sie ab.');
+  { const d=diveNow(); if(d) h.push(d==='vulkan' ? 'Der Vulkan bricht aus: '+URW_TXT.vulkan+'.' : d==='ab' ? 'Ilse ist abgetaucht: '+URW_TXT.ab+'.' : d==='warn-vulkan' ? 'Nächste Runde bricht der Vulkan aus: '+URW_TXT.vulkan+'.' : 'Nächste Runde taucht Ilse ab: '+URW_TXT.ab+'.'); }
   if(S.tides) h.push(isFlut() ? 'Es ist Flut: Meeresmonster haben +3, dafür klappt Weglaufen mit +1.' : 'Es ist Ebbe: Meeresmonster sind normal stark, und „Raum durchsuchen“ bringt einen Schatz.');
   if(!h.length) h.push('Alles bereit. Deine Kampfstärke: '+power(p)+'.');
   return h;
@@ -1683,7 +1692,7 @@ function botPlayAgainst(b,C,threat){
 }
 async function winCombat(C){
   const f=P(C.f), h=C.h!=null?P(C.h):null, lv=levelsGained(C);
-  if(f.human){ track('win'); if(C.mons.some(m=>m.c.lvl>=10)) track('big'); ['undead','nager','pilz','meer','pirat','urzeit','feuer'].forEach(t=>{ if(C.mons.some(m=>m.c[t])) track(t); }); if(isFlut() && C.mons.some(m=>m.c.meer)) stat('meerflut'); }
+  if(f.human){ track('win'); if(C.mons.some(m=>m.c.lvl>=10)) track('big'); ['undead','nager','pilz','meer','pirat','urzeit','eiszeit','feuer'].forEach(t=>{ if(C.mons.some(m=>m.c[t])) track(t); }); if(isFlut() && C.mons.some(m=>m.c.meer)) stat('meerflut'); }
   if(h && h.human) track('helped');
   if(h) S.lastHelped=h.id;
   if(C.mons.some(m=>m.c.pirat) && Math.random()<1/3){ const has=new Set(f.hand.filter(c=>c.map).map(c=>c.map));
@@ -1731,6 +1740,7 @@ function severe(bad){ if(bad.t==='death') return true; if(bad.t==='lvl') return 
 async function runAway(p,m,i=0,n=1){
   const left=n-i; S.lastRan=p.id;
   if(m.c.np && p.lvl<=m.c.np){ if(p.human){ track('escape'); stat('escaped'); } log(`${m.c.n} verfolgt niemanden bis Stufe ${m.c.np}. ${nm(p)} ${V(p,'entkommst','entkommt')} automatisch.`,'good'); ruleOnce('np','„Verfolgt niemanden bis Stufe X“: Wer diese Stufe oder niedriger hat, entkommt ohne Würfeln.'); return; }
+  if(m.c.vulkanFlee && isVulkan()){ if(p.human){ track('escape'); stat('escaped'); } log(`${m.c.n} fliegt vor dem Vulkan davon. ${nm(p)} ${V(p,'entkommst','entkommt')} automatisch.`,'good'); return; }
   if(m.c.undead && hasCls(p,'priester')){ log(`${m.c.n} ist untot und verfolgt keinen Exorzisten. ${nm(p)} ${V(p,'entkommst','entkommt')} automatisch.`,'good'); ruleOnce('exo','Exorzisten werden von Untoten nie verfolgt: Sie entkommen ohne Würfeln.'); return; }
   const deep=m.c.tiefsee && !p.eq.some(i=>i.diver && usable(p,i)) ? -1 : 0;
   const mod=runBonus(p)+(m.c.run||0)+deep;
@@ -2249,7 +2259,7 @@ function cardMeaning(c){
       if(c.piratb) t += `, gegen Piraten sogar +${c.piratb}`;
       if(c.tiefb) t += `, gegen Tiefseemonster sogar +${c.tiefb}`;
       if(c.diver) t += ', und in der Tiefsee kein Weglauf-Malus';
-      if(c.urzb) t += `, gegen Urzeit-Monster sogar +${c.urzb}`;
+      if(c.urzb) t += `, gegen Urzeit- und Eiszeit-Monster sogar +${c.urzb}`;
       if(c.flutRun) t += `, bei Flut +${c.flutRun} beim Weglaufen`;
       if(c.diveRun) t += `, wenn Ilse abtaucht +${c.diveRun} beim Weglaufen`;
       if(c.diveDry) t += ', und wenn Ilse abtaucht, kein Weglauf-Malus';

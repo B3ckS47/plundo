@@ -16,7 +16,7 @@ const TC_FOES = {zwerg: ['Zwergenfeind', 'Zwerge'], elf: ['Elfenfeind', 'Elfen']
   dieb: ['Hehlerfeind', 'Hehler'], krieger: ['Kriegerfeind', 'Krieger'], priester: ['Exorzistenfeind', 'Exorzisten'], zauberer: ['Zaubererfeind', 'Zauberer'], pirat: ['Piratenfeind', 'Piraten']};
 const TC_ONLY = {zwerg: 'Zwerge', elf: 'Elfen', halbling: 'Kobolde', dieb: 'Hehler', krieger: 'Krieger', priester: 'Exorzisten', zauberer: 'Zauberer', pirat: 'Piraten'};
 const TC_HUNT = {und: ['Untotenjäger', 'Untote'], undead: ['Untotenjäger', 'Untote'], pilzb: ['Pilzjäger', 'Pilze'], pilz: ['Pilzjäger', 'Pilze'], meerb: ['Meeresjäger', 'Meeresmonster'],
-  piratb: ['Piratenjäger', 'Piraten'], pirat: ['Piratenjäger', 'Piraten'], tiefb: ['Tiefseejäger', 'Tiefseemonster'], urzb: ['Urzeitjäger', 'Urzeit-Monster'], nager: ['Nagerjäger', 'Nager'], moewe: ['Möwenjäger', 'die Möwen-Bande']};
+  piratb: ['Piratenjäger', 'Piraten'], pirat: ['Piratenjäger', 'Piraten'], tiefb: ['Tiefseejäger', 'Tiefseemonster'], urzb: ['Urzeitjäger', 'Urzeit- und Eiszeit-Monster'], nager: ['Nagerjäger', 'Nager'], moewe: ['Möwenjäger', 'die Möwen-Bande']};
 // Vorteile der Völker und Klassen als Schlagwörter (Erklärung wie im Kartentext)
 const TC_PERKS = {
   elf: [['Scharfe Augen', 'Durchsuchst du den Raum, ziehst du 2 Karten und behältst 1.']],
@@ -35,7 +35,12 @@ function tcMonsterKw(c) {
   const k = [];
   if (c.meer) k.push(tcKw(null, 'Meer', 'Bei Flut +3.', {svg: TC_WAVE}));
   if (c.tiefsee) k.push(tcKw(null, 'Tiefsee', 'Weglaufen −1, außer mit Taucherhelm.', {svg: TC_WAVE}));
-  if (c.feuer) k.push(tcKw(TC_ICON.aerger, 'Feuer', 'Solange Ilse oben schwimmt +2, wenn sie abtaucht −3.'));
+  if (c.feuer) k.push(tcKw(TC_ICON.aerger, 'Feuer', 'Bricht der Vulkan aus +3, taucht Ilse ab −3.'));
+  if (c.urzeit && !c.egg) k.push(tcKw(TC_ICON.aerger, 'Urzeit', 'Bricht der Vulkan aus, gerät er in Panik: +2.'));
+  if (c.eiszeit) k.push(tcKw(TC_ICON.aerger, 'Eiszeit', 'Bricht der Vulkan aus, schwitzt es im Fell: −2. Taucht Ilse ab, gefällt ihm das kalte Wasser: +2.'));
+  if (c.abMod) k.push(tcKw(TC_ICON.aerger, 'Wasserscheu ' + c.abMod, `Taucht Ilse ab: +${c.abMod}.`));
+  if (c.vulkanMod) k.push(tcKw(TC_ICON.aerger, 'Hellwach ' + c.vulkanMod, `Bricht der Vulkan aus: +${c.vulkanMod}.`));
+  if (c.vulkanFlee) k.push(tcKw(TC_ICON.run, 'Fluchtartig', 'Bricht der Vulkan aus, fliegt sie davon: Du entkommst automatisch.'));
   if (c.egg) k.push(tcKw(TC_ICON.kampf, 'Schlüpft', 'Der Würfel entscheidet, welcher Dino schlüpft: 1 Raptor, 2 Flugsaurier, 3 Diplodocus, 4 Triceratops, 5 Stegosaurus, 6 T-Rex. Frisch geschlüpft −2.'));
   if (c.soft) k.push(tcKw(null, 'Schmilzt ' + c.soft, `Bei Flut −${c.soft}.`, {svg: TC_WAVE}));
   if (c.run < 0) k.push(tcKw(TC_ICON.run, 'Verfolger ' + -c.run, `Weglaufen −${-c.run}.`));
@@ -107,7 +112,7 @@ function tcFlavor(c) {
   const out = [];
   (c.txt || '').split(/(?<=[.!?“])\s+/).forEach(s => {
     s = s.replace(/,? dass Weglaufen [+−]\d+\./, '.');
-    if (/^(Meer|Tiefsee|Untot|Nager|Pilz|Pirat|Boss|Feuer|Urzeit)(, (untot|Tiefsee|Pirat|Meer))*\.$/i.test(s) || /^Bringt \d+ Stufen?\./.test(s) || /^Verfolgt niemanden/.test(s)) return;
+    if (/^(Meer|Tiefsee|Untot|Nager|Pilz|Pirat|Boss|Feuer|Urzeit|Eiszeit)(, (untot|Tiefsee|Pirat|Meer))*\.$/i.test(s) || /^Bringt \d+ Stufen?\./.test(s) || /^Verfolgt niemanden/.test(s)) return;
     const i = s.indexOf(':');
     if (i > 0 && /Weglaufen|Niemand darf|[+−]\d|Bei Flut|verfolg/i.test(s.slice(i + 1))) { out.push(s.slice(0, i).trim() + '.'); return; }
     if (/^(Bei Flut|[+−]\d|Weglaufen|Niemand darf helfen)/.test(s)) return;
@@ -152,7 +157,7 @@ function tcHTML(c, v = '') {
   switch (c.k) {
     case 'monster': {
       const ab = tcMonsterKw(c);
-      typ = [c.boss ? 'Boss' : 'Monster', c.undead && 'Untot', c.meer && 'Meer', c.tiefsee && 'Tiefsee', c.pilz && 'Pilz', c.nager && 'Nager', c.pirat && 'Pirat', c.urzeit && 'Urzeit', c.feuer && 'Feuer'].filter(Boolean).join(' · ');
+      typ = [c.boss ? 'Boss' : 'Monster', c.undead && 'Untot', c.meer && 'Meer', c.tiefsee && 'Tiefsee', c.pilz && 'Pilz', c.nager && 'Nager', c.pirat && 'Pirat', c.urzeit && 'Urzeit', c.eiszeit && 'Eiszeit', c.feuer && 'Feuer'].filter(Boolean).join(' · ');
       val = c.egg ? '?' : c.lvl; valL = 'Stufe';
       z1 = tcZone('Fähigkeiten', (ab.length ? chips(ab) : tcNone('Keine besonderen Fähigkeiten')) + flvH(), 'z1');
       z2 = tcZone('Pech', c.egg ? tcNone(esc(c.badTxt)) : chips(tcBadKw(c.bad, c), true) || tcNone(esc(c.badTxt || '')), 'z2 bad');

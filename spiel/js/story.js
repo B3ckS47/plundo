@@ -545,10 +545,10 @@ const WORLDS = [{
 }, {
   id: 'w6', n: 6, name: 'Ilses Urwald', face: 'icons/portrait-ilse.png', deck: 'urwald', table: 'urwald', theme: 'urwald', map: 'art/karte-welt6.webp', mapRatio: 768 / 1376, paid: true,
   fog: {show: 0.6, teaser: [[50, 16], [72, 40], [26, 58]], hint: 'Besiege Käpt’n Achtarm, dann geht die Reise auf Ilses Rücken weiter.'},
-  intro: 'Ilse schwimmt und schwimmt. Hilde, Berta, Kalle und Uschi halten sich an Moos und Muscheln fest, Walburga winkt zum Abschied. Nach drei Tagen merkt Kalle: Ab und zu taucht Ilse ab, und dann steht der ganze Urwald bis zu den Knien im Wasser. „Die hat Sodbrennen“, sagt Hilde, und als Wirtin kennt sie sich damit aus. Oben auf dem Panzer qualmt ein Berg, und darin haust Glutgnom Grummel, der Ilse ordentlich einheizt.',
+  intro: 'Ilse schwimmt und schwimmt. Hilde, Berta, Kalle und Uschi halten sich an Moos und Muscheln fest, Walburga winkt zum Abschied. Nach drei Tagen merkt Kalle: Ab und zu taucht Ilse ab, und dann steht der ganze Urwald bis zu den Knien im Wasser. Und manchmal spuckt der Berg auf ihrem Panzer Feuer. „Die hat Sodbrennen“, sagt Hilde, und als Wirtin kennt sie sich damit aus. Oben auf dem Panzer qualmt ein Berg, und darin haust Glutgnom Grummel, der Ilse ordentlich einheizt.',
   outro: 'Grummel zischt wie ein nasser Grillanzünder und verkriecht sich murrend in seinen Krater, ganz klein und endlich kalt. Ilse seufzt so tief, dass der ganze Urwald wackelt, und schwimmt zum ersten Mal ganz gemütlich oben. Seitdem bringt sie den Stammtisch, wohin er will. Bodo steckt sich eine Feder an den Helm, und Rex bekommt einen Platz am Stammtisch. Unter dem Tisch, wegen der Arme.',
-  rules: [['Ilse taucht ab', 'Runde 1 und 2 schwimmt Ilse oben, in Runde 3 taucht sie ab, dann wieder zwei Runden oben. Oben haben Feuer-Monster +2. Abgetaucht gilt: Weglaufen −1, Meeresmonster +3, Feuer-Monster −3. Der Stand steht neben der Rundenzahl.'], ['Urzeit', 'Dinos und Eiszeit-Tiere sind Urzeit-Monster. Die Steinzeit-Keule hat gegen sie +5 statt +3.'], ['Feuer', 'Lava-Lurch und Glutgnom Grummel kommen aus dem Panzerberg. Schwimmt Ilse oben, qualmt der Berg (+2). Taucht sie ab, zischt die Lava aus (−3).'], ['Dino-Ei', 'Eine Türkarte. Kommt das Ei in einen Kampf, entscheidet der Würfel, welcher Dino schlüpft. Frisch geschlüpft hat er −2.'], ['Teer an den Stiefeln', 'Ein Fluch: Weglaufen −1, bis du einen Kampf gewinnst.'], ['Glutgnom Grummel', 'Der Boss steckt nur in der letzten Station im Türstapel. Wer ihn besiegt, gewinnt sofort.']],
-  sell: {boss: 'Glutgnom Grummel', rule: 'Ilse taucht ab: Mal qualmt der Panzerberg, mal steht der Urwald unter Wasser', cards: 33, loot: '4 Titel, 3 Rahmen, 2 Porträts und 2 Hintergründe'},
+  rules: [['Vulkan und Tauchgang', 'Jede dritte Runde passiert etwas, eine Runde vorher gibt es eine Warnung. Entweder bricht der Vulkan aus: Feuer-Monster +3, Urzeit-Monster +2, Eiszeit-Monster −2. Oder Ilse taucht ab: Feuer-Monster −3, Eiszeit-Monster +2, Weglaufen −1. Das Ereignis gilt eine Runde und steht neben der Rundenzahl.'], ['Urzeit und Eiszeit', 'Urzeit-Monster sind die Dinos, Eiszeit-Monster die Tiere mit Fell. Die Steinzeit-Keule hat gegen beide +5 statt +3. Faultier, Höhlenbär und Libelle reagieren auf ihre eigene Art auf die Ereignisse.'], ['Feuer', 'Feuer-Monster kommen aus dem Panzerberg: Lava-Lurch, Flugsaurier, Bernstein-Golem und Glutgnom Grummel.'], ['Dino-Ei', 'Eine Türkarte. Kommt das Ei in einen Kampf, entscheidet der Würfel, welcher Dino schlüpft. Frisch geschlüpft hat er −2.'], ['Teer an den Stiefeln', 'Ein Fluch: Weglaufen −1, bis du einen Kampf gewinnst.'], ['Glutgnom Grummel', 'Der Boss steckt nur in der letzten Station im Türstapel. Wer ihn besiegt, gewinnt sofort.']],
+  sell: {boss: 'Glutgnom Grummel', rule: 'Vulkan und Tauchgang: Mal bricht der Panzerberg aus, mal steht der Urwald unter Wasser', cards: 33, loot: '4 Titel, 3 Rahmen, 2 Porträts und 2 Hintergründe'},
   unlocks: ['das Urwald-Deck mit Tischfläche „Urwald“'],
   starReward: {n: 18, id: 'frame:knochenkette'},
   finalTitle: 'Ilse ist frei!',
@@ -563,7 +563,7 @@ const WORLDS = [{
       text: 'Auf einer Lichtung zwischen den Zelten poliert ein Knappe eine Rüstung, die drei Nummern zu groß ist. „Bodo, angehender Ritter! Eines Tages besiege ich Drachen, Riesen und mindestens einen Montagmorgen!“ Er will unbedingt mit. Und er hat Geschenke.',
       goal: 'Nimm Bodos Geschenk an. Es wirkt sich auf die nächste Station aus.',
       choices: [
-        {v: 'keule', l: 'Die Steinzeit-Keule nehmen', d: 'Du startest Station 3 mit der Steinzeit-Keule (+3, gegen Urzeit-Monster +5).'},
+        {v: 'keule', l: 'Die Steinzeit-Keule nehmen', d: 'Du startest Station 3 mit der Steinzeit-Keule (+3, gegen Urzeit- und Eiszeit-Monster +5).'},
         {v: 'seil', l: 'Das Lianen-Seil nehmen', d: 'Du startest Station 3 mit einem Lianen-Seil auf der Hand: einmal sicher entkommen.'},
         {v: 'krieger', l: 'Bei Bodo in die Lehre gehen', d: 'Du startest Station 3 als Krieger: ohne Helfer +3 im Kampf.'},
         {v: 'coins', l: 'Die 30 Münzen nehmen', d: 'Du bekommst 30 Münzen.', coins: 30}
@@ -582,7 +582,7 @@ const WORLDS = [{
       extras: [{t: 'Keine Stufe verlieren', ok: st => !st.lvlLost}, {t: 'Nie aus einem Kampf weglaufen', ok: st => !st.ran}]},
     {id: 'w6s5', face: 'art/monster-mammut-im-wollpulli.webp', ax: 49, ay: 51, no: '5', type: 'puzzle', name: 'Mammut im Wollpulli', place: 'Eiszeithang', req: ['w6s4'],
       text: 'Am Eiszeithang steht ein Mammut im dicken Wollpulli, den Oma gestrickt hat. Es friert nicht, es schwitzt, und das macht es rasend schlecht gelaunt. Im Pulli ist es riesig. Ohne Pulli wäre es nur groß.',
-      goal: 'Besiege das riesenhafte Mammut (Kampfstärke 17: Stufe 7, riesenhaft +10). Du hast Stufe 5 und die Steinzeit-Keule (gegen Urzeit-Monster +5): Kampfstärke 10.',
+      goal: 'Besiege das riesenhafte Mammut (Kampfstärke 17: Stufe 7, riesenhaft +10). Du hast Stufe 5 und die Steinzeit-Keule (gegen Urzeit- und Eiszeit-Monster +5): Kampfstärke 10.',
       scn: {fight: {mons: ['Mammut im Wollpulli'], enh: ['Riesenhaft']}, start: {lvl: 5, eq: ['Steinzeit-Keule'], hand: ['Riesenböller', 'Winzig', 'Dodo-Lockpfeife', 'Trank der Tapferkeit', 'Lianen-Seil'], deal: false}, bots: []},
       extras: [{t: 'Mit genau zwei Karten gewinnen', ok: st => st.played === 2}, {t: 'Die Dodo-Lockpfeife behalten', ok: (st, S) => S.players[0].hand.some(c => c.n === 'Dodo-Lockpfeife')}],
       reward: 'title:mammutbaendiger'},
@@ -604,7 +604,7 @@ const WORLDS = [{
       shop: [{id: 'title:urzeitkenner', price: 30}, {id: 'frame:bernstein', price: 40}, {id: 'portrait:dino', price: 60}, {id: 'bg:urwald', price: 60}], onward: 'Weiter zu Grummel'},
     {id: 'w6s8', luck: 0.1, face: 'art/monster-glutgnom-grummel.webp', ax: 50, ay: 8, no: '8', type: 'boss', name: 'Der Panzerberg', place: 'Gipfel auf Ilses Panzer', req: ['w6s7'],
       text: 'Im Krater des Panzerbergs brodelt die Lava, und mittendrin thront Glutgnom Grummel. Er spuckt Funken und lacht, wenn Ilse unter ihm zuckt. „Sodbrennen? Ich bin kein Sodbrennen. Ich bin der König!“ Rex, Bodo und Uschi sitzen schon am Kraterrand und mischen. Wenn Ilse abtaucht, wird es für Grummel ungemütlich.',
-      goal: 'Gegen Rex, Bodo und Uschi. Grummel steckt in der unteren Hälfte des Türstapels: Stufe 16, Feuer. Oben hat er +2, abgetaucht −3. Wer ihn besiegt, gewinnt. Besiegt ihn jemand anderes, hast du verloren. Stufe 10 gewinnt wie gewohnt.',
+      goal: 'Gegen Rex, Bodo und Uschi. Grummel steckt in der unteren Hälfte des Türstapels: Stufe 16, Feuer. Beim Vulkanausbruch hat er +3, abgetaucht −3. Wer ihn besiegt, gewinnt. Besiegt ihn jemand anderes, hast du verloren. Stufe 10 gewinnt wie gewohnt.',
       scn: {target: 10, bots: ['Rex', 'Bodo', 'Uschi'], boss: 'Glutgnom Grummel', bossLvl: 16, diff: 'normal'},
       extras: [{t: 'Grummel selbst besiegen', ok: st => st.bossBy === 0}, {t: 'Grummel besiegen, während Ilse abgetaucht ist', ok: st => st.bossBy === 0 && st.bossDive === 'ab'}],
       reward: 'portrait:ilse', final: true}
@@ -802,6 +802,7 @@ const MISSIONS = [
   {id: 'pirat', d: 1, k: 'pirat', n: 1, t: 'Besiege einen Piraten', w: 'w5'},
   {id: 'schatz', d: 1, k: 'dig', n: 1, t: 'Grabe einen Schatz aus', w: 'w5'},
   {id: 'urzeit', d: 1, k: 'urzeit', n: 1, t: 'Besiege ein Urzeit-Monster', w: 'w6'},
+  {id: 'eiszeit', d: 1, k: 'eiszeit', n: 1, t: 'Besiege ein Eiszeit-Monster', w: 'w6'},
   {id: 'feuer', d: 1, k: 'feuer', n: 1, t: 'Besiege ein Feuer-Monster', w: 'w6'},
   {id: 'sieg', d: 2, k: 'gamewon', n: 1, t: 'Gewinne eine Partie'},
   {id: 'gross', d: 2, k: 'big', n: 1, t: 'Besiege ein Monster ab Stufe 10'},

@@ -305,7 +305,7 @@ const DECKS = [
     base: strandCount, unlocked: () => worldReady('w4'), lockTxt: 'Das Strand-Deck schaltest du frei, wenn du im Storymodus Welt 4 abschließt.'},
   {id: 'meer', name: 'Meeres-Deck', icon: 'Käpt’n Achtarm', desc: 'Wale, Kraken, Piraten und Seegang, dazu die Schatzkarte: 32 Meereskarten plus alles aus dem Grunddeck, was aufs Meer passt. Mit Schiffsdeck und Piratenmusik.', mood: 'schiff',
     base: meerCount, unlocked: () => worldReady('w5'), lockTxt: 'Das Meeres-Deck schaltest du frei, wenn du im Storymodus Welt 5 abschließt.'},
-  {id: 'urwald', name: 'Urwald-Deck', icon: 'T-Rex mit kurzen Armen', desc: 'Dinos, Mammuts und der Glutgnom, dazu Ilses Tauchgänge: 33 Urwaldkarten plus alles aus dem Grunddeck, was in einen Urwald passt. Mit Urwaldboden und Waldmusik.', mood: 'urwald',
+  {id: 'urwald', name: 'Urwald-Deck', icon: 'T-Rex mit kurzen Armen', desc: 'Dinos, Mammuts und der Glutgnom, dazu Vulkanausbrüche und Ilses Tauchgänge: 33 Urwaldkarten plus alles aus dem Grunddeck, was in einen Urwald passt. Mit Urwaldboden und Waldmusik.', mood: 'urwald',
     base: urwaldCount, unlocked: () => worldReady('w6'), lockTxt: 'Das Urwald-Deck schaltest du frei, wenn du im Storymodus Welt 6 abschließt.'},
   // Freies Deck aus allen freigeschalteten Karten. Startet mit dem Grunddeck; Tischfläche und Musik wählt man selbst (DECK.eigenMood)
   {id: 'eigen', name: 'Eigenes Deck', icon: 'Wütender Gartenzwerg', own: true, desc: 'Deine eigene Zusammenstellung aus allen Karten, die du freigeschaltet hast. Startet mit dem Grunddeck.',
@@ -316,7 +316,8 @@ const DECKS = [
 // Karten einer Welt ohne Deck (etwa Welt 6, solange sie nicht eingebaut ist) bleiben verborgen
 // Gezeiten und Ilses Tauchgang in der Kopfleiste: Name, Erklärung, Kurzform
 const TIDE_TXT = {flut: ['Flut', 'Meeresmonster +3, Weglaufen +1', 'Meeresmonster +3 · Weglaufen +1'], ebbe: ['Ebbe', 'Raum durchsuchen bringt einen Schatz', 'Durchsuchen bringt einen Schatz'],
-  oben: ['Ilse oben', 'Feuer-Monster +2, jede dritte Runde taucht sie ab', 'Feuer-Monster +2'], ab: ['Abgetaucht', 'Weglaufen −1, Meeresmonster +3, Feuer-Monster −3', 'Weglaufen −1 · Meer +3 · Feuer −3']};
+  vulkan: ['Vulkanausbruch', 'Feuer-Monster +3, Urzeit-Monster +2, Eiszeit-Monster −2', 'Feuer +3 · Urzeit +2 · Eiszeit −2'], ab: ['Abgetaucht', 'Feuer-Monster −3, Eiszeit-Monster +2, Weglaufen −1', 'Feuer −3 · Eiszeit +2 · Weglaufen −1'],
+  'warn-vulkan': ['Vulkan grollt', 'Nächste Runde bricht der Vulkan aus: Feuer-Monster +3, Urzeit-Monster +2, Eiszeit-Monster −2', 'Nächste Runde Ausbruch'], 'warn-ab': ['Ilse holt Luft', 'Nächste Runde taucht Ilse ab: Feuer-Monster −3, Eiszeit-Monster +2, Weglaufen −1', 'Nächste Runde Abtauchen']};
 const cardOpen = c => { if (!c.w) return true; const id = {2: 'keller', 3: 'wald', 4: 'strand', 5: 'meer', 6: 'urwald'}[c.w]; return !!id && deckById(id).unlocked(); };
 const VARIANTS = [
   ['standard', 'Standard', 'Die ausgewogene Mischung.', (p, b) => b],
@@ -742,6 +743,8 @@ function renderTop() {
   tt.hidden = !td; tt.className = 'tb-tide ' + (td || ''); tt.title = TIDE_TXT[td] ? TIDE_TXT[td][0] + ': ' + TIDE_TXT[td][1] : '';
   if (td) mid.setAttribute('aria-label', mid.getAttribute('aria-label') + ', ' + TIDE_TXT[td][0]);
   $('#app').classList.toggle('flut', (td === 'flut' || td === 'ab') && CUR === 'game');
+  // Urwald: Asche beim Ausbruch, leichter Rauch bzw. leicht steigendes Wasser als Vorwarnung
+  [['vulkan', 'vulkan'], ['vwarn', 'warn-vulkan'], ['awarn', 'warn-ab']].forEach(([c, k]) => $('#app').classList.toggle(c, td === k && CUR === 'game'));
   patch($('#phasedots'), ICON.phase.map((src, i) => `<span class="pd ${S.phase === i + 1 ? 'on' : S.phase > i + 1 ? 'done' : ''}"><img src="${src}" alt="${PHASES[i]}" title="${PHASES[i]}" class="${S.phase === i + 1 ? 'on' : S.phase > i + 1 ? 'done' : ''}"><span class="pd-l">${PHASES[i]}</span></span>`).join(''));
   const unread = Math.max(0, S.log.length - W.logSeen), badge = $('#log-badge');
   badge.hidden = unread === 0 || topSheet()?.id === 'log';
@@ -1382,7 +1385,8 @@ function burstAt(sel, n) { const el = $(sel); if (!el) return; const r = el.getB
 FX_HANDLER = (t, d) => {
   switch (t) {
     case 'tide': Snd.sfx(d.flut ? 'wave' : 'ebb'); if (d.flut) buzz([20, 60, 20]); break;
-    case 'dive': Snd.sfx(d.ab ? 'wave' : 'ebb'); if (d.ab) buzz([20, 60, 20]); break;
+    case 'dive': Snd.sfx(d.ab ? 'wave' : 'thud'); buzz(d.ab ? [20, 60, 20] : [60, 40, 90]); if (!d.ab) { const a = $('#app'); a.classList.remove('beben'); void a.offsetWidth; a.classList.add('beben'); setTimeout(() => a.classList.remove('beben'), 900); } break;
+    case 'urwarn': Snd.sfx(d.ev === 'ab' ? 'ebb' : 'thud'); break;
     case 'seegang': { Snd.sfx('wave'); buzz([30, 80, 30]); const a = $('#app'); a.classList.remove('kipp-l', 'kipp-r'); void a.offsetWidth; a.classList.add(d.left ? 'kipp-l' : 'kipp-r'); setTimeout(() => a.classList.remove('kipp-l', 'kipp-r'), 1300); if (CUR === 'game') toast(`Seegang! Alle geben eine Karte nach ${d.left ? 'links' : 'rechts'} weiter.`); break; }
     case 'dig': Snd.sfx('coin'); if (d.p.human) { banner('Schatz!', 'good'); burstAt('#hand', 24); } break;
     case 'newgame': W.reset(); break;
