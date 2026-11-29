@@ -307,7 +307,8 @@ const DECKS = [
     lockTxt: 'Das eigene Deck gehört zum Gönnerpaket.'}
 ];
 // Karten einer Welt tauchen in der Kartenliste erst auf, wenn ihr Deck freigeschaltet ist
-const cardOpen = c => !c.w || deckById({2: 'keller', 3: 'wald', 4: 'strand', 5: 'meer'}[c.w]).unlocked();
+// Karten einer Welt ohne Deck (etwa Welt 6, solange sie nicht eingebaut ist) bleiben verborgen
+const cardOpen = c => { if (!c.w) return true; const id = {2: 'keller', 3: 'wald', 4: 'strand', 5: 'meer'}[c.w]; return !!id && deckById(id).unlocked(); };
 const VARIANTS = [
   ['standard', 'Standard', 'Die ausgewogene Mischung.', (p, b) => b],
   ['monsterjagd', 'Monsterjagd', 'Mehr Kämpfe, kaum Flüche.', (p, b) => !b ? 0 : p.tpl.k === 'monster' ? b + (p.tpl.lvl <= 12 ? 1 : 0) : p.tpl.k === 'curse' ? b - 1 : p.tpl.k === 'enh' ? b + 1 : b],

@@ -421,6 +421,26 @@ const ART = {
   "Sonnenmilch-Schleim":"art/monster-sonnenmilch-schleim.webp","Liegen-Reservierer":"art/monster-liegen-reservierer.webp","Eisverkäufer-Yeti":"art/monster-eisverkaeufer-yeti.webp","Muskel-Kokosnuss":"art/monster-muskel-kokosnuss.webp","Kreiselnder Seestern":"art/monster-kreiselnder-seestern.webp","Kung-Fu-Pelikan":"art/monster-kung-fu-pelikan.webp",
   "Windschutz-Wüterich":"art/monster-windschutz-wueterich.webp","Lenkdrachen-Drache":"art/monster-lenkdrachen-drache.webp","Gezeiten-Titan":"art/monster-gezeiten-titan.webp",
   "Inselschildkröte Ilse":"art/monster-inselschildkroete-ilse.webp",
+  "Dodo-Bande":"art/monster-dodo-bande.webp",
+  "Urzeit-Mücke im Bernstein":"art/monster-urzeit-muecke-im-bernstein.webp",
+  "Raptor mit Rollschuhen":"art/monster-raptor-mit-rollschuhen.webp",
+  "Junger Rentner-Ritter":"art/monster-junger-rentner-ritter.webp",
+  "Flugsaurier-Paketdienst":"art/monster-flugsaurier-paketdienst.webp",
+  "Riesenlibelle mit Brille":"art/monster-riesenlibelle-mit-brille.webp",
+  "Diplodocus-Knötchen":"art/monster-diplodocus-knoetchen.webp",
+  "Riesenfaultier":"art/monster-riesenfaultier.webp",
+  "Glyptodon-Panzerfahrer":"art/monster-glyptodon-panzerfahrer.webp",
+  "Fleischfressende Riesenpflanze":"art/monster-fleischfressende-riesenpflanze.webp",
+  "Panzer-Putz-Goblins":"art/monster-panzer-putz-goblins.webp",
+  "Lava-Lurch":"art/monster-lava-lurch.webp",
+  "Mammut im Wollpulli":"art/monster-mammut-im-wollpulli.webp",
+  "Triceratops-Türsteher":"art/monster-triceratops-tuersteher.webp",
+  "Höhlenbär im Winterschlaf":"art/monster-hoehlenbaer-im-winterschlaf.webp",
+  "Stegosaurus mit Kakteenrücken":"art/monster-stegosaurus-mit-kakteenruecken.webp",
+  "Säbelzahntiger mit Zahnspange":"art/monster-saebelzahntiger-mit-zahnspange.webp",
+  "T-Rex mit kurzen Armen":"art/monster-t-rex-mit-kurzen-armen.webp",
+  "Bernstein-Golem":"art/monster-bernstein-golem.webp",
+  "Glutgnom Grummel":"art/monster-glutgnom-grummel.webp",
   "Seepferdchen-Ritter":"art/monster-seepferdchen-ritter.webp","Papageientaucher-Patrouille":"art/monster-papageientaucher-patrouille.webp","Flaschenpost-Phantom":"art/monster-flaschenpost-phantom.webp","Muräne im Bullauge":"art/monster-muraene-im-bullauge.webp","Hummer mit Hammer":"art/monster-hummer-mit-hammer.webp","Leuchtturm-Anglerfisch":"art/monster-leuchtturm-anglerfisch.webp",
   "Kellerkälte":"art/fluch-kellerkaelte.webp",
   "Licht aus!":"art/fluch-licht-aus.webp",
@@ -626,6 +646,30 @@ function ruleOnce(key,t){ if(UI.seen[key]) return; UI.seen[key]=true; rule(t); }
 /* ================= Decks ================= */
 function mk(def, deck){ return Object.assign({uid:UID++, deck}, def); }
 // Kartenpool: jede Karte einmal als Vorlage, mit empfohlener Stückzahl
+/* Welt 6 (Ilses Urwald): nur im Urwald-Deck. Eigene Regel (Ilse taucht ab) und Merkmal Feuer folgen mit dem Einbau der Welt.
+   Bis dahin nutzen die Monster nur Regeln, die es schon gibt. */
+const MONSTERS_W6 = [
+  {n:'Dodo-Bande',lvl:1,tr:1,x:2,run:1,bad:{t:'hand',n:1},txt:'Immer zu dritt und fällt auf jeden Trick herein: Weglaufen +1.',badTxt:'Sie trampeln über deine Karten: Wirf 1 zufällige Handkarte ab.'},
+  {n:'Urzeit-Mücke im Bernstein',lvl:1,tr:1,undead:true,bad:{t:'lvl',n:1},txt:'Untot. Seit Millionen Jahren tot, sticht aber trotzdem.',badTxt:'Verliere 1 Stufe.'},
+  {n:'Raptor mit Rollschuhen',lvl:2,tr:1,run:-2,bad:{t:'slot',s:'schuhe'},txt:'Rasend schnell: Weglaufen −2.',badTxt:'Er will deine Schuhe für die nächste Runde: Verliere dein Schuhwerk.'},
+  {n:'Junger Rentner-Ritter',lvl:2,tr:1,vs:{cls:'krieger',val:2},bad:{t:'hand',n:1},txt:'Noch Knappe, die Rüstung drei Nummern zu groß. Will es jedem Krieger beweisen: +2 gegen Krieger.',badTxt:'Er hält dir einen langen Vortrag: Wirf 1 zufällige Handkarte ab.'},
+  {n:'Flugsaurier-Paketdienst',lvl:3,tr:1,bad:{t:'slot',s:'kopf'},txt:'Liefert Steine aus der Luft, nie an die richtige Adresse.',badTxt:'Ein Paket landet auf deinem Kopf: Verliere deine Kopfbedeckung.'},
+  {n:'Riesenlibelle mit Brille',lvl:3,tr:1,vs:{cls:'dieb',val:2},bad:{t:'cheap'},txt:'Sieht mit der Brille jeden Taschendieb: +2 gegen Diebe.',badTxt:'Sie nimmt deinen billigsten Gegenstand genauer unter die Lupe und behält ihn.'},
+  {n:'Diplodocus-Knötchen',lvl:4,tr:1,vs:{race:'halbling',val:2},bad:{t:'lvl',n:1},txt:'Noch zu klein für die guten Früchte und darum schlecht gelaunt. Neidisch auf alle, die klettern können: +2 gegen Kobolde.',badTxt:'Er tritt dir vor Wut auf den Fuß: Verliere 1 Stufe.'},
+  {n:'Riesenfaultier',lvl:4,tr:1,run:5,bad:{t:'lvl',n:1},txt:'So langsam, dass Weglaufen fast immer klappt: Weglaufen +5.',badTxt:'Es schläft auf dir ein: Verliere 1 Stufe.'},
+  {n:'Glyptodon-Panzerfahrer',lvl:5,tr:1,vs:{race:'zwerg',val:3},bad:{t:'slot',s:'ruestung'},txt:'Ein Panzer auf dem Panzer. Zwerge kommen mit ihren Äxten nicht durch: +3 gegen Zwerge.',badTxt:'Er rollt über dich drüber: Verliere deine Rüstung.'},
+  {n:'Fleischfressende Riesenpflanze',lvl:5,tr:1,run:-2,bad:{t:'hand',n:2},txt:'Lockt mit süßem Duft: Weglaufen −2.',badTxt:'Sie verdaut deine Karten: Wirf 2 zufällige Handkarten ab.'},
+  {n:'Panzer-Putz-Goblins',lvl:6,tr:2,run:-1,bad:{t:'cheap',n:2},txt:'Verehren Ilse wie eine Göttin und jagen jeden, der den Urwald schmutzig macht: Weglaufen −1.',badTxt:'Sie schrubben dir deine 2 billigsten Gegenstände weg.'},
+  {n:'Lava-Lurch',lvl:6,tr:2,bad:{t:'hands'},txt:'Feuer. Grummels Haustier aus dem Panzerberg.',badTxt:'Er verbrennt dir die Finger: Verliere alles, was du in den Händen hältst.'},
+  {n:'Mammut im Wollpulli',lvl:7,tr:2,run:-1,bad:{t:'lvl',n:1},txt:'Von Oma gestrickt, kratzt fürchterlich und macht schlechte Laune: Weglaufen −1.',badTxt:'Es umarmt dich mit dem kratzigen Pulli: Verliere 1 Stufe.'},
+  {n:'Triceratops-Türsteher',lvl:7,tr:2,vs:{cls:'zauberer',val:3},bad:{t:'lvl',n:1},txt:'„Du kommst hier nicht rein.“ Auf Zaubertricks fällt er nicht herein: +3 gegen Zauberer.',badTxt:'Verliere 1 Stufe.'},
+  {n:'Höhlenbär im Winterschlaf',lvl:8,tr:2,noHelp:true,bad:{t:'lvl',n:2},txt:'Wer ihn weckt, hat ein Problem: Niemand darf helfen.',badTxt:'Verliere 2 Stufen.'},
+  {n:'Stegosaurus mit Kakteenrücken',lvl:9,tr:2,puff:3,bad:{t:'hand',n:2},txt:'Kuscheln verboten: +3, wenn dir jemand hilft.',badTxt:'Du greifst in die Stacheln: Wirf 2 zufällige Handkarten ab.'},
+  {n:'Säbelzahntiger mit Zahnspange',lvl:10,tr:3,vs:{race:'elf',val:3},bad:{t:'lvl',n:2},txt:'Lispelt beim Brüllen, ist aber trotzdem gefährlich: +3 gegen Elfen.',badTxt:'Verliere 2 Stufen.'},
+  {n:'T-Rex mit kurzen Armen',lvl:12,tr:3,np:3,bad:{t:'lvl',n:2},txt:'Kommt an keinen Gegenstand heran und wird darum nur noch wütender. Verfolgt niemanden bis Stufe 3.',badTxt:'Verliere 2 Stufen.'},
+  {n:'Bernstein-Golem',lvl:14,tr:3,np:4,bad:{t:'multi',l:[{t:'best'},{t:'lvl',n:1}]},txt:'Aus versteinertem Harz, in seinem Bauch stecken Insekten, ein Mini-Dino und verlorene Sachen. Verfolgt niemanden bis Stufe 4.',badTxt:'Er schließt deinen besten Gegenstand für immer ein und du verlierst 1 Stufe.'},
+  {n:'Glutgnom Grummel',lvl:16,tr:4,up:2,np:5,bad:{t:'death'},txt:'Feuer. Herrscht im Panzerberg und brennt Ilse wie Sodbrennen. Bringt 2 Stufen. Verfolgt niemanden bis Stufe 5.',badTxt:'Er grillt dich: Du bist tot.'}
+].map(m=>Object.assign({w:6},m));
 function cardPool(){
   const P=[], add=(tpl,deck,def)=>P.push({tpl,deck,def});
   MONSTERS.forEach(m=>add(Object.assign({k:'monster'},m),'door',m.x||1));
@@ -661,6 +705,7 @@ function cardPool(){
   ITEMS_W5.forEach(i=>addW(Object.assign({k:'item',hands:i.slot==='hand'?(i.hands||1):0},i),'tr',i.x||1));
   ONESHOTS_W5.forEach(o=>addW(Object.assign({k:'oneshot'},o),'tr',o.x||1));
   LEVELUPS_W5.forEach(n=>addW({k:'levelup',n,w:5,txt:'Steige 1 Stufe auf. Im eigenen Zug außerhalb von Kämpfen, nicht für Stufe 10.'},'tr',1));
+  MONSTERS_W6.forEach(m=>addW(Object.assign({k:'monster'},m),'door',m.x||1));
   return P;
 }
 // Stückzahlen pro Kartenname; null = Empfehlung. Wird von der Oberfläche vor einem neuen Spiel gesetzt.
