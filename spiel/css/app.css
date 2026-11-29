@@ -3941,3 +3941,8 @@ html.pcnav .toast{top:calc(var(--sat) + 100px)}
 .bx-grid.m .bx-btn{min-height:38px;font-size:15px}
 .bx-grid.m .bx-info{font-size:13.5px}
 .bx-grid.m .bx-info li small{font-size:12.5px}
+
+/* Handy-Navigation: Shop-Reiter (vorläufig Ausschnitt aus dem Shop-Kissen, eigenes Icon folgt) */
+.t-nav button.tn-shop{color:#dcc0f5}
+.tn-shop .tn-pill{width:42px;height:29px;margin:1px 0;border-radius:9px;background:url(../art/shop-kissen-mini.webp) 50% 60%/150% auto,#2a1630;border:1.5px solid #c9a24a;box-shadow:0 0 10px rgba(190,120,255,.45),0 2px 3px rgba(0,0,0,.6);transition:transform .12s}
+.tn-shop:active .tn-pill{transform:scale(.9)}
