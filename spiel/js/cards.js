@@ -139,7 +139,11 @@ const ALT_ART = {
   'Trüffelschwein Trude': 'art/alt-trueffelschwein-trude.webp', 'Eichhörnchen-Inkasso': 'art/alt-eichhoernchen-inkasso.webp',
   'Kung-Fu-Pelikan': 'art/alt-kung-fu-pelikan.webp', 'Muskel-Kokosnuss': 'art/alt-muskel-kokosnuss.webp',
   'Seepferdchen-Ritter': 'art/alt-seepferdchen-ritter.webp',
-  'Inselschildkröte Ilse': 'art/alt-inselschildkroete-ilse.webp'
+  'Inselschildkröte Ilse': 'art/alt-inselschildkroete-ilse.webp',
+  // Welt 6: Ilses Urwald
+  'Glutgnom Grummel': 'art/alt-glutgnom-grummel.webp', 'Junger Rentner-Ritter': 'art/alt-junger-rentner-ritter.webp',
+  'T-Rex mit kurzen Armen': 'art/alt-t-rex-mit-kurzen-armen.webp', 'Dodo-Bande': 'art/alt-dodo-bande.webp',
+  'Mammut im Wollpulli': 'art/alt-mammut-im-wollpulli.webp', 'Raptor mit Rollschuhen': 'art/alt-raptor-mit-rollschuhen.webp'
 };
 const TC_VAR_RAR = {'': 1, foil: 2, full: 3, alt: 4};
 

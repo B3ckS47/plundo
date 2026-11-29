@@ -1,5 +1,5 @@
 /* Service Worker: macht die App offline spielbar. Wird von build_mobile.py erzeugt. */
-const CACHE = 'loota-bc14539efe';
+const CACHE = 'loota-c9b96a8586';
 // Pfad -> Prüfsumme. CORE wird beim Installieren geladen, LATER erst bei Bedarf bzw. im Hintergrund.
 const CORE = {
 "./": "e13a0641a5",
@@ -9,7 +9,7 @@ const CORE = {
 "css/legal.css": "d5870f2b37",
 "js/audio.js": "662fc9c49f",
 "js/billing.js": "7d3d7500fd",
-"js/cards.js": "f1a2b725e6",
+"js/cards.js": "9fdf0eb753",
 "js/cloud.js": "cbdd53c0a5",
 "js/community.js": "94db0447f4",
 "js/engine.js": "fb0e9d7e67",
@@ -285,23 +285,29 @@ const CORE = {
 const LATER = {
 "art/alt-baerlauch-baer.webp": "2dd19e8930",
 "art/alt-diebischer-waschbaer.webp": "2c27e459eb",
+"art/alt-dodo-bande.webp": "1cd8dca10e",
 "art/alt-drache-des-montagmorgens.webp": "f5fb0f11d5",
 "art/alt-eichhoernchen-inkasso.webp": "c5c733bc0b",
 "art/alt-gezeiten-titan.webp": "73c03dd094",
+"art/alt-glutgnom-grummel.webp": "4e474233ae",
 "art/alt-hai-mit-schwimmfluegeln.webp": "c1227ee6d2",
 "art/alt-inselschildkroete-ilse.webp": "661e115794",
+"art/alt-junger-rentner-ritter.webp": "9026d0874f",
 "art/alt-kaeptn-achtarm.webp": "8374573c86",
 "art/alt-kanal-krokodil-klaus.webp": "5d900473be",
 "art/alt-krabbenbaron-kneifer.webp": "4b3e751c24",
 "art/alt-krieger.webp": "9effe1eecb",
 "art/alt-kung-fu-pelikan.webp": "c387b04028",
+"art/alt-mammut-im-wollpulli.webp": "6697b08917",
 "art/alt-muskel-kokosnuss.webp": "18f58345ba",
 "art/alt-pilzkoenigin-morchella.webp": "56e0353356",
+"art/alt-raptor-mit-rollschuhen.webp": "62548bffb9",
 "art/alt-rattenkoenig-ruediger.webp": "64a5e56a42",
 "art/alt-riesenkrake-klara.webp": "691bc9754c",
 "art/alt-seepferdchen-ritter.webp": "aed704794a",
 "art/alt-spinne-mit-strickzeug.webp": "0317ec8753",
 "art/alt-staubmaus-bande.webp": "875c12074f",
+"art/alt-t-rex-mit-kurzen-armen.webp": "f73cfb4d05",
 "art/alt-trueffelschwein-trude.webp": "1ffa8eb3ea",
 "art/alt-vampir-kaninchen.webp": "663f79bc79",
 "art/alt-wuetender-gartenzwerg.webp": "c9a788729a",
