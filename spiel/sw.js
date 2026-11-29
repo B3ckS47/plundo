@@ -1,11 +1,11 @@
 /* Service Worker: macht die App offline spielbar. Wird von build_mobile.py erzeugt. */
-const CACHE = 'loota-be4abc45c3';
+const CACHE = 'loota-f5bf65b317';
 // Pfad -> Prüfsumme. CORE wird beim Installieren geladen, LATER erst bei Bedarf bzw. im Hintergrund.
 const CORE = {
 "./": "0c775be692",
 "index.html": "0c775be692",
 "manifest.webmanifest": "250d872d85",
-"css/app.css": "05f363cb24",
+"css/app.css": "874f6054d7",
 "css/legal.css": "d5870f2b37",
 "js/audio.js": "1521fcdaea",
 "js/billing.js": "cfcc764e47",
@@ -14,10 +14,10 @@ const CORE = {
 "js/community.js": "94db0447f4",
 "js/engine.js": "e72c46ff42",
 "js/fb-sdk.js": "e586aa8764",
-"js/online.js": "7cef89b0d7",
+"js/online.js": "6a24158ba6",
 "js/story.js": "3f67b90a62",
 "js/tisch-server.js": "b0853ff1b7",
-"js/ui.js": "a4b6efe929",
+"js/ui.js": "a69d18047a",
 "fonts/alegreya-sans-latin-400-normal.woff2": "123cd4a1e1",
 "fonts/alegreya-sans-latin-500-normal.woff2": "005c64e2da",
 "fonts/alegreya-sans-latin-700-normal.woff2": "403b09118b",

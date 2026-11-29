@@ -326,7 +326,7 @@ function cfgPanelHTML() {
   const c = tCfg(), host = amHost(), dis = host ? '' : ' disabled';
   const seg = (k, opts, cur) => `<div class="seg on-seg">${opts.map(o => `<button type="button" data-cfg="${k}" data-v="${o[0]}" aria-pressed="${cur === o[0]}"${dis}>${o[1]}${o[2] ? `<small>${o[2]}</small>` : ''}</button>`).join('')}</div>`;
   const d = deckById(c.deck), unl = DECKS.filter(x => x.unlocked()).length;
-  const vars = host ? `<div class="seg on-seg on-vars">${[...VARIANTS.map(v => [v[0], v[1]]), ...(DECK.custom[DECK.deck] ? [['eigenes', 'Eigenes']] : [])].map(([k, l]) => `<button type="button" data-cfg="variant" data-v="${k}" aria-pressed="${c.variant === k}">${l}</button>`).join('')}</div>` : '';
+  const vars = host && !d.own ? `<div class="seg on-seg on-vars">${[...VARIANTS.map(v => [v[0], v[1]]), ...(DECK.custom[DECK.deck] ? [['eigenes', 'Angepasst']] : [])].map(([k, l]) => `<button type="button" data-cfg="variant" data-v="${k}" aria-pressed="${c.variant === k}">${l}</button>`).join('')}</div>` : '';
   return `<div class="panel on-p on-cfg"><h3>${host ? 'Einstellungen' : 'Einstellungen des Gastgebers'}</h3>` +
     `<div class="on-row"><span class="lbl">Länge</span>${seg('goal', GOAL_OPTS, c.goal)}</div>` +
     `<div class="on-row"><span class="lbl">Deck</span><div class="on-deck">${host && unl > 1 ? `<button type="button" class="on-arr" data-cfg="deck" data-v="-1" aria-label="Voriges Deck">‹</button>` : ''}<span class="on-dk"><img src="${ART[d.icon]}" alt=""><span><b>${esc(d.name)}</b><small>${esc((c.deckName || '').split(' · ')[1] || 'Standard')}</small></span></span>${host && unl > 1 ? `<button type="button" class="on-arr" data-cfg="deck" data-v="1" aria-label="Nächstes Deck">›</button>` : ''}</div></div>` +

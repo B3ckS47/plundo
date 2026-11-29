@@ -300,7 +300,10 @@ const DECKS = [
   {id: 'strand', name: 'Strand-Deck', icon: 'Krabbenbaron Kneifer', desc: 'Quallen, Haie und der Krabbenbaron, dazu Ebbe und Flut: 20 Strandkarten plus alles aus dem Grunddeck, was an einen Strand passt. Mit Sandstrand und Strandmusik.', mood: 'strand',
     base: strandCount, unlocked: () => worldReady('w4'), lockTxt: 'Das Strand-Deck schaltest du frei, wenn du im Storymodus Welt 4 abschließt.'},
   {id: 'meer', name: 'Meeres-Deck', icon: 'Käpt’n Achtarm', desc: 'Wale, Kraken, Piraten und Seegang, dazu die Schatzkarte: 32 Meereskarten plus alles aus dem Grunddeck, was aufs Meer passt. Mit Schiffsdeck und Piratenmusik.', mood: 'schiff',
-    base: meerCount, unlocked: () => worldReady('w5'), lockTxt: 'Das Meeres-Deck schaltest du frei, wenn du im Storymodus Welt 5 abschließt.'}
+    base: meerCount, unlocked: () => worldReady('w5'), lockTxt: 'Das Meeres-Deck schaltest du frei, wenn du im Storymodus Welt 5 abschließt.'},
+  // Freies Deck aus allen freigeschalteten Karten. Startet mit dem Grunddeck; Tischfläche und Musik wählt man selbst (DECK.eigenMood)
+  {id: 'eigen', name: 'Eigenes Deck', icon: 'Wütender Gartenzwerg', own: true, desc: 'Deine eigene Zusammenstellung aus allen Karten, die du freigeschaltet hast. Startet mit dem Grunddeck.',
+    get mood() { const m = (typeof DECK !== 'undefined' && DECK.eigenMood) || 'taverne'; return moodOk(m) ? m : 'taverne'; }, base: p => p.def, unlocked: () => true}
 ];
 // Karten einer Welt tauchen in der Kartenliste erst auf, wenn ihr Deck freigeschaltet ist
 const cardOpen = c => !c.w || deckById({2: 'keller', 3: 'wald', 4: 'strand', 5: 'meer'}[c.w]).unlocked();
@@ -312,7 +315,7 @@ const VARIANTS = [
 ];
 const clampCount = n => Math.max(0, Math.min(DECK_MAX, n));
 const deckById = id => DECKS.find(d => d.id === id) || DECKS[0];
-const variantName = k => k === 'eigenes' ? 'Eigenes' : (VARIANTS.find(v => v[0] === k) || VARIANTS[0])[1];
+const variantName = k => k === 'eigenes' ? (deckById(DECK.deck).own ? 'Eigenes Deck' : 'Angepasst') : (VARIANTS.find(v => v[0] === k) || VARIANTS[0])[1];
 function variantCounts(deckId, key) {
   const d = deckById(deckId), v = VARIANTS.find(x => x[0] === key) || VARIANTS[0];
   return Object.fromEntries(POOL.map(p => { const b = clampCount(d.base(p)); return [p.tpl.n, clampCount(v[3](p, b))]; }));
@@ -324,17 +327,18 @@ function currentCounts(s) {
 }
 const DECK = (() => {
   let d = null; try { d = JSON.parse(localStorage.getItem(K_DECK)); } catch (e) {}
-  const s = {deck: 'grund', variant: 'standard', custom: {}};
-  if (d && d.v === 2) Object.assign(s, {deck: d.deck || 'grund', variant: d.variant || 'standard', custom: d.custom || {}});
+  const s = {deck: 'grund', variant: 'standard', custom: {}, eigenMood: 'taverne'};
+  if (d && d.v === 2) Object.assign(s, {deck: d.deck || 'grund', variant: d.variant || 'standard', custom: d.custom || {}, eigenMood: d.eigenMood || 'taverne'});
   else if (d && d.preset === 'eigenes' && d.counts) { s.variant = 'eigenes'; s.custom.grund = d.counts; }
   else if (d && d.preset) s.variant = d.preset === 'empfohlen' ? 'standard' : d.preset;
   if (!deckById(s.deck).unlocked()) s.deck = 'grund';
   if (s.variant !== 'eigenes' && !VARIANTS.some(v => v[0] === s.variant)) s.variant = 'standard';
   if (s.variant === 'eigenes' && !s.custom[s.deck]) s.variant = 'standard';
+  if (s.deck === 'eigen') { if (!s.custom.eigen) s.custom.eigen = {}; s.variant = 'eigenes'; }
   s.counts = currentCounts(s);
   return s;
 })();
-function saveDeck() { try { localStorage.setItem(K_DECK, JSON.stringify({v: 2, deck: DECK.deck, variant: DECK.variant, custom: DECK.custom})); } catch (e) {} }
+function saveDeck() { try { localStorage.setItem(K_DECK, JSON.stringify({v: 2, deck: DECK.deck, variant: DECK.variant, custom: DECK.custom, eigenMood: DECK.eigenMood})); } catch (e) {} }
 function deckStats(counts) {
   let door = 0, tr = 0, mons = 0, curses = 0, lvls = 0, rc = 0;
   POOL.forEach(p => { const n = counts[p.tpl.n] || 0; if (p.deck === 'door') door += n; else tr += n; if (p.tpl.k === 'monster') mons += n; if (p.tpl.k === 'curse') curses += n; if (p.tpl.k === 'levelup') lvls += n; if (p.tpl.k === 'race' || p.tpl.k === 'class') rc += n; });
@@ -348,28 +352,34 @@ function deckStats(counts) {
   if (!rc) warnings.push('Ohne Völker und Klassen gibt es keine Fähigkeiten.');
   return {door, tr, mons, share, okDoor, okTr, okMons, errors, warnings, ok: !errors.length};
 }
-function deckLabel() { return `${deckById(DECK.deck).name} · ${variantName(DECK.variant)}`; }
+function deckLabel() { const d = deckById(DECK.deck); return d.own ? d.name : `${d.name} · ${variantName(DECK.variant)}`; }
+// Kachelbild des eigenen Decks: drei aufgefächerte Karten aus verschiedenen Decks
+const OWN_FAN = ['Rattenkönig Rüdiger', 'Wütender Gartenzwerg', 'Pilzkönigin Morchella'];
+const deckTileImg = x => x.own ? `<span class="dt-fan">${OWN_FAN.map((n, i) => `<img src="${ART[n]}" alt="" draggable="false" style="--i:${i - 1}">`).join('')}</span>` : `<img src="${ART[x.icon]}" alt="" draggable="false">`;
 const LOCK_SVG = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>';
 function renderDeckPanel() {
   const st = deckStats(DECK.counts), d = deckById(DECK.deck), v = VARIANTS.find(x => x[0] === DECK.variant);
-  const tiles = DECKS.map(x => { const un = x.unlocked(); return `<button type="button" class="dtile${un ? '' : ' locked'}" data-deck="${x.id}" aria-pressed="${DECK.deck === x.id}"><span class="dt-img"><img src="${ART[x.icon]}" alt="" draggable="false">${un ? '' : `<i>${LOCK_SVG}</i>`}</span><b>${esc(x.name)}</b></button>`; }).join('') +
-    `<button type="button" class="dtile soon" data-deck="soon"><span class="dt-img"><i>${LOCK_SVG}</i></span><b>Weitere Decks</b></button>`;
+  const tiles = DECKS.map(x => { const un = x.unlocked(); return `<button type="button" class="dtile${un ? '' : ' locked'}" data-deck="${x.id}" aria-pressed="${DECK.deck === x.id}"><span class="dt-img">${deckTileImg(x)}${un ? '' : `<i>${LOCK_SVG}</i>`}</span><b>${esc(x.name)}</b></button>`; }).join('');
   const vbtn = (k, l, wide) => `<button type="button" class="vbtn${wide ? ' wide' : ''}" data-variant="${k}" aria-pressed="${DECK.variant === k}">${l}</button>`;
-  const vars = VARIANTS.map(([k, l]) => vbtn(k, l)).join('') + vbtn('eigenes', DECK.custom[DECK.deck] ? 'Eigenes' : 'Eigenes <small>· noch leer</small>', true);
+  const vars = d.own
+    ? TABLES.filter(t => moodOk(t[0])).map(([k, l]) => `<button type="button" class="vbtn" data-eigenmood="${k}" aria-pressed="${d.mood === k}">${l}</button>`).join('')
+    : VARIANTS.map(([k, l]) => vbtn(k, l)).join('') + vbtn('eigenes', DECK.custom[DECK.deck] ? 'Angepasst' : 'Angepasst <small>· noch leer</small>', true);
+  const varLbl = d.own ? 'Tisch und Musik' : 'Variante';
+  const varDesc = d.own ? 'Wo gespielt wird: Tischfläche und Musik für dein eigenes Deck.' : null;
   const row = (ok, need, val) => `<li class="${ok ? 'ok' : 'bad'}"><i aria-hidden="true">${ok ? '✓' : '✗'}</i><span>${need}</span><b>${val}</b></li>`;
   const check = `<div class="dk-check"><p class="dk-st ${st.ok ? 'ok' : 'bad'}">${st.ok ? 'Spielbereit' : 'Noch nicht spielbereit'}</p><p class="dk-need">Damit ein Deck spielbereit ist, braucht es:</p><ul class="dk-req">` +
     row(st.okDoor, 'mindestens 30 Türkarten', st.door) + row(st.okTr, 'mindestens 25 Schatzkarten', st.tr) + row(st.okMons, 'mindestens 12 Monster, die 30 % der Türkarten ausmachen', `${st.mons} · ${Math.round(st.share * 100)} %`) +
     `</ul>${st.warnings.map(w => `<p class="dk-warn">${esc(w)}</p>`).join('')}</div>`;
   if (mq().pc.matches) {
     patch($('#deck-panel'), `<div class="dk-lbl">Deck</div><div class="dk-decks">${tiles}</div>` +
-      `<div class="dk-lbl">Variante</div><div class="dk-var">${vars}</div><p class="dk-desc">${esc(v ? v[2] : 'Deine eigene Zusammenstellung. Ändere rechts die Anzahl der Karten.')}</p>` + deckSumPC(st, d) +
-      `<p class="hint">Mit − und + legst du fest, wie oft eine Karte im Deck ist (0 bis ${DECK_MAX}). Jede Änderung speichert die Mischung unter „Eigenes“.${GAME_ON && S && S.winner == null ? ' Änderungen gelten ab dem nächsten Spiel.' : ''}</p>`);
+      `<div class="dk-lbl">${varLbl}</div><div class="dk-var${d.own ? ' tbl' : ''}">${vars}</div><p class="dk-desc">${esc(varDesc || (v ? v[2] : 'Deine angepasste Mischung. Ändere rechts die Anzahl der Karten.'))}</p>` + deckSumPC(st, d) +
+      `<p class="hint">Mit − und + legst du fest, wie oft eine Karte im Deck ist (0 bis ${DECK_MAX}). ${d.own ? 'Alle freigeschalteten Karten stehen dir zur Wahl.' : 'Jede Änderung speichert die Mischung unter „Angepasst“. Ein Deck aus allen Karten baust du unter „Eigenes Deck“.'}${GAME_ON && S && S.winner == null ? ' Änderungen gelten ab dem nächsten Spiel.' : ''}</p>`);
     return;
   }
   patch($('#deck-panel'), `<div class="dk-head"><b>Dein Deck</b></div>` +
     `<div class="dk-lbl">Deck</div><div class="dk-decks">${tiles}</div><p class="dk-desc">${esc(d.desc)}</p>` +
-    `<div class="dk-lbl">Variante</div><div class="dk-var">${vars}</div><p class="dk-desc">${esc(v ? v[2] : 'Deine eigene Zusammenstellung. Ändere unten die Anzahl der Karten.')}</p>` + check +
-    `<p class="hint">Mit − und + legst du fest, wie oft eine Karte im Deck ist (0 bis ${DECK_MAX}). Jede Änderung speichert die Mischung unter „Eigenes“.${GAME_ON && S && S.winner == null ? ' Änderungen gelten ab dem nächsten Spiel.' : ''}</p>`);
+    `<div class="dk-lbl">${varLbl}</div><div class="dk-var${d.own ? ' tbl' : ''}">${vars}</div><p class="dk-desc">${esc(varDesc || (v ? v[2] : 'Deine angepasste Mischung. Ändere unten die Anzahl der Karten.'))}</p>` + check +
+    `<p class="hint">Mit − und + legst du fest, wie oft eine Karte im Deck ist (0 bis ${DECK_MAX}). ${d.own ? 'Alle freigeschalteten Karten stehen dir zur Wahl.' : 'Jede Änderung speichert die Mischung unter „Angepasst“. Ein Deck aus allen Karten baust du unter „Eigenes Deck“.'}${GAME_ON && S && S.winner == null ? ' Änderungen gelten ab dem nächsten Spiel.' : ''}</p>`);
 }
 // PC: Zusammenfassung als drei Kartenstapel (Tür, Schatz, Monster) statt Checkliste
 const DOOR_BACK = {keller: 'art/ruecken-tuer-keller.webp', wald: 'art/ruecken-tuer-wald.webp', strand: 'art/ruecken-tuer-strand.webp', schiff: 'art/ruecken-tuer-schiff.webp'};
@@ -391,11 +401,14 @@ function selectDeck(id) {
   const d = deckById(id);
   if (!d.unlocked()) { toast(d.lockTxt || 'Dieses Deck ist noch nicht freigeschaltet.'); return; }
   DECK.deck = d.id;
-  if (DECK.variant === 'eigenes' && !DECK.custom[d.id]) DECK.variant = 'standard';
+  if (d.own) { if (!DECK.custom.eigen) DECK.custom.eigen = {}; DECK.variant = 'eigenes'; }
+  else if (DECK.variant === 'eigenes' && !DECK.custom[d.id]) DECK.variant = 'standard';
   DECK.counts = currentCounts(DECK); saveDeck(); renderCards(); if (HUBBOT) renderSuDecks();
 }
+function selectEigenMood(m) { if (!moodOk(m)) return; DECK.eigenMood = m; saveDeck(); renderCards(); if (HUBBOT) renderSuDecks(); }
 function selectVariant(k) {
-  if (k === 'eigenes' && !DECK.custom[DECK.deck]) { DECK.custom[DECK.deck] = Object.assign({}, DECK.counts); toast('Eigenes Deck angelegt. Passe unten die Anzahl an.'); }
+  if (deckById(DECK.deck).own) return;
+  if (k === 'eigenes' && !DECK.custom[DECK.deck]) { DECK.custom[DECK.deck] = Object.assign({}, DECK.counts); toast('Angepasste Mischung angelegt. Ändere unten die Anzahl.'); }
   DECK.variant = k; DECK.counts = currentCounts(DECK); saveDeck(); renderCards(); if (HUBBOT) renderSuDecks();
 }
 async function setDeckCount(i, delta) {
@@ -405,9 +418,9 @@ async function setDeckCount(i, delta) {
   if (DECK.variant !== 'eigenes') {
     const old = DECK.custom[DECK.deck];
     if (old && POOL.some(q => clampCount(old[q.tpl.n] || 0) !== DECK.counts[q.tpl.n])) {
-      const ok = await confirmDialog('Eigenes Deck ersetzen?', `Deine Änderung startet ein neues eigenes Deck auf Basis von „${esc(variantName(DECK.variant))}“. Dein bisheriges eigenes Deck wird dabei ersetzt.`, 'Ersetzen', 'Abbrechen');
+      const ok = await confirmDialog('Angepasste Mischung ersetzen?', `Deine Änderung startet eine neue angepasste Mischung auf Basis von „${esc(variantName(DECK.variant))}“. Deine bisherige wird dabei ersetzt.`, 'Ersetzen', 'Abbrechen');
       if (!ok) return;
-    } else toast('Deine Mischung steht jetzt unter „Eigenes“.');
+    } else toast('Deine Mischung steht jetzt unter „Angepasst“.');
     DECK.custom[DECK.deck] = Object.assign({}, DECK.counts); DECK.variant = 'eigenes';
   }
   DECK.custom[DECK.deck][p.tpl.n] = n; DECK.counts = currentCounts(DECK); saveDeck(); renderCards();
@@ -1441,16 +1454,12 @@ function renderCards() {
   patch(PCk ? cf.querySelector('.cf-chips') : cf, KFILTERS.map(([k, l]) => `<button type="button" class="chip" data-kf="${k}" aria-pressed="${f === k}">${l}</button>`).join(''));
   const show = k => f === 'alle' || f === k || (f === 'rc' && (k === 'race' || k === 'class')) || (f === 'misc' && ['enh', 'wander', 'oneshot', 'levelup', 'amulet'].includes(k));
   // Nur die Karten des gewählten Decks (gehört zum Deck oder liegt gerade drin); „Alle Karten“ zeigt alles Freigeschaltete, etwa für ein eigenes Deck
-  const dk = deckById(DECK.deck), allMode = UI.kscope === 'alle';
+  const dk = deckById(DECK.deck), allMode = !!dk.own;
   const inDeck = (p, c) => clampCount(dk.base(p)) > 0 || (DECK.counts[c.n] || 0) > 0;
   const open = POOL.map((p, i) => [p.tpl, i, p]).filter(([c]) => cardOpen(c));
-  const nDeck = open.filter(([c, , p]) => inDeck(p, c)).length;
   const all = open.filter(([c, , p]) => hit(c) && (allMode || inDeck(p, c)));
   const sorter = {monster: (a, b) => a.lvl - b.lvl, item: (a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot) || (a.hands || 0) - (b.hands || 0) || a.b - b.b, oneshot: (a, b) => (a.b || 0) - (b.b || 0), enh: (a, b) => a.v - b.v};
-  const stackIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="12" height="16" rx="2" /><path d="M5 6.5v12.5a2 2 0 0 0 2 2h9" /></svg>';
-  let html = allMode
-    ? `<div class="kscope all"><span class="ks-ic">${stackIcon}</span><span class="ks-tx"><b>Alle Karten</b><small>${open.length} freigeschaltete Karten aus allen Decks. Mit + nimmst du jede davon in dein Deck.</small></span><button type="button" class="btn" data-kscope="deck">Nur ${esc(dk.name)}</button></div>`
-    : `<button type="button" class="kscope" data-kscope="alle"><span class="ks-ic">${stackIcon}</span><span class="ks-tx"><b>Alle Karten anzeigen</b><small>Hier siehst du die ${nDeck} Karten aus dem ${esc(dk.name)}. Für ein eigenes Deck kannst du aus allen ${open.length} freigeschalteten Karten wählen.</small></span><span class="ks-go" aria-hidden="true">›</span></button>`;
+  let html = '';
   KGROUPS.forEach(([k, label]) => {
     if (!show(k)) return;
     const cs = all.filter(([c]) => c.k === k).sort(([a], [b]) => (sorter[k] || ((x, y) => x.n.localeCompare(y.n, 'de')))(a, b));
@@ -2081,7 +2090,7 @@ document.addEventListener('click', e => {
   if ((el = t.closest('[data-deck]'))) { selectDeck(el.dataset.deck); return; }
   if ((el = t.closest('[data-variant]'))) { selectVariant(el.dataset.variant); return; }
   if ((el = t.closest('[data-dk]'))) { setDeckCount(+el.dataset.dk, +el.dataset.d); Snd.sfx(+el.dataset.d > 0 ? 'deal' : 'tap', .6); return; }
-  if ((el = t.closest('[data-kscope]'))) { UI.kscope = el.dataset.kscope; Snd.sfx('tap', .6); renderCards(); const g = $('#card-grid'), sc = $('#scr-cards .content'); if (g && sc && mq().pc.matches) sc.scrollTop = 0; else if (g && sc) sc.scrollTop = Math.min(sc.scrollTop, $('#deck-panel').offsetHeight + 6); return; }
+  if ((el = t.closest('[data-eigenmood]'))) { selectEigenMood(el.dataset.eigenmood); Snd.sfx('tap', .6); return; }
   if ((el = t.closest('[data-kf]'))) { UI.kfilter = el.dataset.kf; renderCards(); const sc = $('#scr-cards .content'); sc.scrollTop = Math.min(sc.scrollTop, $('#deck-panel').offsetHeight + 6); return; }
   if ((el = t.closest('[data-q]'))) {
     const Q = UI.q, v = el.dataset.q;
