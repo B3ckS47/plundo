@@ -1827,7 +1827,7 @@ html.pf-art .hub-me .pf-big{border-color:transparent}
 .nreroll:hover{background:#fff6e0;border-color:#8a5a12}
 .nreroll svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 /* Breite Bildschirme: breite Tischfläche statt des hochkant gemalten Bretts (Welten mit eigenem Tisch behalten ihren) */
-#app.wide:not(.tbl-keller):not(.tbl-wald):not(.tbl-strand):not(.tbl-schiff){background:linear-gradient(rgba(20,10,4,.10),rgba(20,10,4,.10)),url(../art/tisch-breit.webp) center/cover no-repeat,var(--wood-dark)}
+#app.wide:not(.tbl-keller):not(.tbl-wald):not(.tbl-strand):not(.tbl-schiff):not(.tbl-urwald){background:linear-gradient(rgba(20,10,4,.10),rgba(20,10,4,.10)),url(../art/tisch-breit.webp) center/cover no-repeat,var(--wood-dark)}
 /* Tablet: weniger Platz, Spalten schmaler */
 @media (max-width:1399px){html.wide-menu .hub{grid-template-columns:minmax(250px,calc(27 * var(--vw))) minmax(0,1fr) clamp(140px,calc(14 * var(--vw)),180px)}}
 /* Tablet: strenges Raster. Oben eine Zeile (Profil | Logo), unten eine Zeile (Serie | Spielarten),
@@ -3946,3 +3946,11 @@ html.pcnav .toast{top:calc(var(--sat) + 100px)}
 .t-nav button.tn-shop{color:#dcc0f5}
 .tn-shop .tn-pill{width:42px;height:29px;margin:1px 0;border-radius:9px;background:url(../art/shop-kissen-mini.webp) 50% 60%/150% auto,#2a1630;border:1.5px solid #c9a24a;box-shadow:0 0 10px rgba(190,120,255,.45),0 2px 3px rgba(0,0,0,.6);transition:transform .12s}
 .tn-shop:active .tn-pill{transform:scale(.9)}
+
+/* Welt 6 „Ilses Urwald“: Tischflächen, Raum, Türrücken, Regal. Greifen erst, wenn die Welt eingebaut ist (Tisch „urwald“) */
+#app.tbl-urwald{background:linear-gradient(rgba(10,8,4,.12),rgba(10,8,4,.12)), url(../art/hintergrund-urwald.webp) center/cover no-repeat, #2a2214}
+#app.pcg.tbl-urwald{background-image:linear-gradient(rgba(18,10,5,.42),rgba(18,10,5,.58)),url(../art/raum-urwald.webp)!important}
+#app.pcg.tbl-urwald .table{background-image:url(../art/brett-urwald.webp)}
+#app.pcg.tbl-urwald .back.door,#app.tbl-urwald .back.door,.pd-bot.tb-urwald .su-deck .back.door,.st-prev.tb-urwald .back.door{background-image:url(../art/ruecken-tuer-urwald.webp)}
+#app.pcg.tbl-urwald .wlog>.wpanel{border-width:30px;border-image:url(../art/regal-w6.webp) 130 fill / 30px stretch}
+.sitems.rg-w6 .si-ware{background-image:url(../art/regalbrett-w6.webp)}

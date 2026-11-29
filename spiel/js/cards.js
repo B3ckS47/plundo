@@ -128,7 +128,8 @@ const ALT_ART = {
   'Staubmaus-Bande': 'art/alt-staubmaus-bande.webp', 'Spinne mit Strickzeug': 'art/alt-spinne-mit-strickzeug.webp',
   'Trüffelschwein Trude': 'art/alt-trueffelschwein-trude.webp', 'Eichhörnchen-Inkasso': 'art/alt-eichhoernchen-inkasso.webp',
   'Kung-Fu-Pelikan': 'art/alt-kung-fu-pelikan.webp', 'Muskel-Kokosnuss': 'art/alt-muskel-kokosnuss.webp',
-  'Seepferdchen-Ritter': 'art/alt-seepferdchen-ritter.webp'
+  'Seepferdchen-Ritter': 'art/alt-seepferdchen-ritter.webp',
+  'Inselschildkröte Ilse': 'art/alt-inselschildkroete-ilse.webp'
 };
 const TC_VAR_RAR = {'': 1, foil: 2, full: 3, alt: 4};
 
