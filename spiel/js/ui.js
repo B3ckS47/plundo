@@ -303,7 +303,8 @@ const DECKS = [
     base: meerCount, unlocked: () => worldReady('w5'), lockTxt: 'Das Meeres-Deck schaltest du frei, wenn du im Storymodus Welt 5 abschließt.'},
   // Freies Deck aus allen freigeschalteten Karten. Startet mit dem Grunddeck; Tischfläche und Musik wählt man selbst (DECK.eigenMood)
   {id: 'eigen', name: 'Eigenes Deck', icon: 'Wütender Gartenzwerg', own: true, desc: 'Deine eigene Zusammenstellung aus allen Karten, die du freigeschaltet hast. Startet mit dem Grunddeck.',
-    get mood() { const m = (typeof DECK !== 'undefined' && DECK.eigenMood) || 'taverne'; return moodOk(m) ? m : 'taverne'; }, base: p => p.def, unlocked: () => true}
+    get mood() { const m = (typeof DECK !== 'undefined' && DECK.eigenMood) || 'taverne'; return moodOk(m) ? m : 'taverne'; }, base: p => p.def, unlocked: () => ownsExtra('goenner'),
+    lockTxt: 'Das eigene Deck gehört zum Gönnerpaket.'}
 ];
 // Karten einer Welt tauchen in der Kartenliste erst auf, wenn ihr Deck freigeschaltet ist
 const cardOpen = c => !c.w || deckById({2: 'keller', 3: 'wald', 4: 'strand', 5: 'meer'}[c.w]).unlocked();
@@ -359,26 +360,28 @@ const deckTileImg = x => x.own ? `<span class="dt-fan">${OWN_FAN.map((n, i) => `
 const LOCK_SVG = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>';
 function renderDeckPanel() {
   const st = deckStats(DECK.counts), d = deckById(DECK.deck), v = VARIANTS.find(x => x[0] === DECK.variant);
-  const tiles = DECKS.map(x => { const un = x.unlocked(); return `<button type="button" class="dtile${un ? '' : ' locked'}" data-deck="${x.id}" aria-pressed="${DECK.deck === x.id}"><span class="dt-img">${deckTileImg(x)}${un ? '' : `<i>${LOCK_SVG}</i>`}</span><b>${esc(x.name)}</b></button>`; }).join('');
+  const tiles = DECKS.map(x => { const un = x.unlocked(); return `<button type="button" class="dtile${un ? '' : ' locked'}" data-deck="${x.id}" aria-pressed="${DECK.deck === x.id}"><span class="dt-img">${deckTileImg(x)}${un ? '' : `<i>${LOCK_SVG}</i>`}</span><b>${esc(x.name)}</b>${!un && x.own ? '<small class="dt-pay">Gönnerpaket</small>' : ''}</button>`; }).join('');
   const vbtn = (k, l, wide) => `<button type="button" class="vbtn${wide ? ' wide' : ''}" data-variant="${k}" aria-pressed="${DECK.variant === k}">${l}</button>`;
   const vars = d.own
-    ? TABLES.filter(t => moodOk(t[0])).map(([k, l]) => `<button type="button" class="vbtn" data-eigenmood="${k}" aria-pressed="${d.mood === k}">${l}</button>`).join('')
+    ? (() => { const list = TABLES.filter(t => moodOk(t[0])), t = list.find(x => x[0] === d.mood) || list[0], many = list.length > 1;
+        const arr = (k, lbl) => `<button type="button" class="st-arr" data-eigentbl="${k}"${many ? '' : ' disabled'} aria-label="${lbl}"><svg viewBox="0 0 24 24"><path d="${k < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg></button>`;
+        return `<div class="st-pick dk-tbl">${arr(-1, 'Voriger Tisch')}<div class="st-prev tb-${t[0]}" style="background-image:url('${new URL(t[2], document.baseURI).href}')"><span class="back door"></span><b>${esc(t[1])}</b></div>${arr(1, 'Nächster Tisch')}</div>`; })()
     : VARIANTS.map(([k, l]) => vbtn(k, l)).join('') + vbtn('eigenes', DECK.custom[DECK.deck] ? 'Angepasst' : 'Angepasst <small>· noch leer</small>', true);
   const varLbl = d.own ? 'Tisch und Musik' : 'Variante';
-  const varDesc = d.own ? 'Wo gespielt wird: Tischfläche und Musik für dein eigenes Deck.' : null;
+  const varDesc = d.own ? 'Tischfläche und Musik für dein eigenes Deck. Weitere Tische schaltest du mit den Welten im Storymodus frei.' : null;
   const row = (ok, need, val) => `<li class="${ok ? 'ok' : 'bad'}"><i aria-hidden="true">${ok ? '✓' : '✗'}</i><span>${need}</span><b>${val}</b></li>`;
   const check = `<div class="dk-check"><p class="dk-st ${st.ok ? 'ok' : 'bad'}">${st.ok ? 'Spielbereit' : 'Noch nicht spielbereit'}</p><p class="dk-need">Damit ein Deck spielbereit ist, braucht es:</p><ul class="dk-req">` +
     row(st.okDoor, 'mindestens 30 Türkarten', st.door) + row(st.okTr, 'mindestens 25 Schatzkarten', st.tr) + row(st.okMons, 'mindestens 12 Monster, die 30 % der Türkarten ausmachen', `${st.mons} · ${Math.round(st.share * 100)} %`) +
     `</ul>${st.warnings.map(w => `<p class="dk-warn">${esc(w)}</p>`).join('')}</div>`;
   if (mq().pc.matches) {
     patch($('#deck-panel'), `<div class="dk-lbl">Deck</div><div class="dk-decks">${tiles}</div>` +
-      `<div class="dk-lbl">${varLbl}</div><div class="dk-var${d.own ? ' tbl' : ''}">${vars}</div><p class="dk-desc">${esc(varDesc || (v ? v[2] : 'Deine angepasste Mischung. Ändere rechts die Anzahl der Karten.'))}</p>` + deckSumPC(st, d) +
+      `<div class="dk-lbl">${varLbl}</div>${d.own ? vars : `<div class="dk-var">${vars}</div>`}<p class="dk-desc">${esc(varDesc || (v ? v[2] : 'Deine angepasste Mischung. Ändere rechts die Anzahl der Karten.'))}</p>` + deckSumPC(st, d) +
       `<p class="hint">Mit − und + legst du fest, wie oft eine Karte im Deck ist (0 bis ${DECK_MAX}). ${d.own ? 'Alle freigeschalteten Karten stehen dir zur Wahl.' : 'Jede Änderung speichert die Mischung unter „Angepasst“. Ein Deck aus allen Karten baust du unter „Eigenes Deck“.'}${GAME_ON && S && S.winner == null ? ' Änderungen gelten ab dem nächsten Spiel.' : ''}</p>`);
     return;
   }
   patch($('#deck-panel'), `<div class="dk-head"><b>Dein Deck</b></div>` +
     `<div class="dk-lbl">Deck</div><div class="dk-decks">${tiles}</div><p class="dk-desc">${esc(d.desc)}</p>` +
-    `<div class="dk-lbl">${varLbl}</div><div class="dk-var${d.own ? ' tbl' : ''}">${vars}</div><p class="dk-desc">${esc(varDesc || (v ? v[2] : 'Deine angepasste Mischung. Ändere unten die Anzahl der Karten.'))}</p>` + check +
+    `<div class="dk-lbl">${varLbl}</div>${d.own ? vars : `<div class="dk-var">${vars}</div>`}<p class="dk-desc">${esc(varDesc || (v ? v[2] : 'Deine angepasste Mischung. Ändere unten die Anzahl der Karten.'))}</p>` + check +
     `<p class="hint">Mit − und + legst du fest, wie oft eine Karte im Deck ist (0 bis ${DECK_MAX}). ${d.own ? 'Alle freigeschalteten Karten stehen dir zur Wahl.' : 'Jede Änderung speichert die Mischung unter „Angepasst“. Ein Deck aus allen Karten baust du unter „Eigenes Deck“.'}${GAME_ON && S && S.winner == null ? ' Änderungen gelten ab dem nächsten Spiel.' : ''}</p>`);
 }
 // PC: Zusammenfassung als drei Kartenstapel (Tür, Schatz, Monster) statt Checkliste
@@ -399,13 +402,14 @@ function deckSumPC(st, d) {
 function selectDeck(id) {
   if (id === 'soon') { toast('Neue Decks schaltest du später im Storymodus frei.'); return; }
   const d = deckById(id);
+  if (!d.unlocked() && d.own) { openSheet({id: 'goenner'}); return; }
   if (!d.unlocked()) { toast(d.lockTxt || 'Dieses Deck ist noch nicht freigeschaltet.'); return; }
   DECK.deck = d.id;
   if (d.own) { if (!DECK.custom.eigen) DECK.custom.eigen = {}; DECK.variant = 'eigenes'; }
   else if (DECK.variant === 'eigenes' && !DECK.custom[d.id]) DECK.variant = 'standard';
   DECK.counts = currentCounts(DECK); saveDeck(); renderCards(); if (HUBBOT) renderSuDecks();
 }
-function selectEigenMood(m) { if (!moodOk(m)) return; DECK.eigenMood = m; saveDeck(); renderCards(); if (HUBBOT) renderSuDecks(); }
+function selectEigenMood(m) { if (!moodOk(m)) return; DECK.eigenMood = m; SET.table = m; saveSettings(); saveDeck(); renderCards(); if (HUBBOT) renderSuDecks(); }
 function selectVariant(k) {
   if (deckById(DECK.deck).own) return;
   if (k === 'eigenes' && !DECK.custom[DECK.deck]) { DECK.custom[DECK.deck] = Object.assign({}, DECK.counts); toast('Angepasste Mischung angelegt. Ändere unten die Anzahl.'); }
@@ -1829,7 +1833,27 @@ SHEET_VIEWS.buyworld = s => {
       : `<div class="bw-offers">${offers}</div>${needPrev(w) ? `<p class="hint">Einzeln gibt es ${wLabel(w)}, sobald dir ${wLabel(needPrev(w))} gehört.</p>` : ''}<p class="hint">${BILL.ready ? 'Einmal kaufen, für immer spielen. Bezahlt wird über Google Play.' : SET.test ? 'Testphase: Du kannst die Welt hier gratis freischalten. Echte Käufe gibt es in der Plundo-App aus dem Play Store.' : 'Einmal kaufen, für immer spielen. Kaufen kannst du in der Plundo-App aus dem Play Store. Bist du dort angemeldet, hast du deine Welten auch hier.'}</p>` +
         (BILL.ready ? `<button type="button" class="acc-link" data-billrestore>Schon gekauft? Käufe wiederherstellen</button>` : ''))};
 };
+SHEET_VIEWS.goenner = () => {
+  const own = ownsExtra('goenner'), fan = OWN_FAN.map((n, i) => `<img src="${ART[n]}" alt="" style="--i:${i - 1}">`).join('');
+  return {head: h3('Gönnerpaket'), body: `<div class="gp-fan">${fan}</div><p class="bw-lead">Für alle, die Plundo unterstützen und mit Freunden ganz eigene Runden spielen wollen.</p>` +
+    `<ul class="bw-list"><li><b>Eigenes Deck:</b> Stell dir dein Deck aus allen Karten zusammen, die du freigeschaltet hast, über alle Welten hinweg.</li>` +
+    `<li><b>Tisch und Musik frei wählbar:</b> Taverne, Keller, Pilzwald und jede weitere Welt, die du abgeschlossen hast.</li>` +
+    `<li><b>Online für alle:</b> Bist du Gastgeber, spielen deine Freunde dein Deck mit, ohne selbst zu kaufen.</li></ul>` +
+    `<p class="hint">Die Decks der Welten und die Variante „Angepasst“ bleiben für alle kostenlos.</p>` +
+    (own ? `<p class="bw-own">Gehört dir. Danke für deine Unterstützung!</p><div class="acts"><button type="button" class="btn primary" data-storyclose>Schließen</button></div>`
+      : `<div class="bw-offers"><button type="button" class="btn primary bw-offer" data-offer="goenner"><b>Gönnerpaket</b><span>${SET.test && !BILL.ready ? 'Gratis (Testphase)' : esc(extraPrice('goenner'))}</span></button></div>` +
+        `<p class="hint">${BILL.ready ? 'Einmal kaufen, für immer. Bezahlt wird über Google Play.' : SET.test ? 'Testphase: Du kannst das Paket hier gratis freischalten.' : 'Kaufen kannst du in der Plundo-App aus dem Play Store.'}</p>`)};
+};
 async function buyOffer(id) {
+  if (EXTRAS[id]) {
+    if (ownsExtra(id)) return;
+    if (BILL.ready) { if (!(await billBuy(id))) return; }
+    else if (SET.test) unlockExtra(id);
+    else { toast('Kaufen kannst du in der Plundo-App aus dem Play Store. Bist du dort angemeldet, gilt der Kauf auch hier.'); buzz(30); return; }
+    Snd.sfx('victory'); buzz([40, 60, 40]); closeAllSheets(); toast(`${EXTRAS[id].n} freigeschaltet! Danke für deine Unterstützung.`);
+    if (id === 'goenner') selectDeck('eigen');
+    renderTitle(); if (CUR === 'cards') renderCards(); if (CUR === 'premium') renderPremiumPage(); return;
+  }
   const o = OFFERS.find(x => x.id === id); if (!o || !offerOk(o)) return;
   if (BILL.ready) { if (!(await billBuy(id))) return; }
   else if (SET.test) unlockOffer(id);
@@ -2057,6 +2081,7 @@ document.addEventListener('click', e => {
   if ((el = t.closest('[data-worldrules]'))) { openSheet({id: 'worldrules', w: el.dataset.worldrules}); return; }
   if ((el = t.closest('[data-buyworld]'))) { openSheet({id: 'buyworld', w: el.dataset.buyworld}); return; }
   if ((el = t.closest('[data-billrestore]'))) { billRestore(false).then(n => { if (n) { closeAllSheets(); } }); return; }
+  if ((el = t.closest('[data-goenner]'))) { openSheet({id: 'goenner'}); return; }
   if ((el = t.closest('[data-offer]'))) { buyOffer(el.dataset.offer); return; }
   if ((el = t.closest('[data-station]'))) { openStation(el.dataset.station); return; }
   if ((el = t.closest('[data-story-start]'))) { askStartStation(el.dataset.storyStart); return; }
@@ -2090,7 +2115,7 @@ document.addEventListener('click', e => {
   if ((el = t.closest('[data-deck]'))) { selectDeck(el.dataset.deck); return; }
   if ((el = t.closest('[data-variant]'))) { selectVariant(el.dataset.variant); return; }
   if ((el = t.closest('[data-dk]'))) { setDeckCount(+el.dataset.dk, +el.dataset.d); Snd.sfx(+el.dataset.d > 0 ? 'deal' : 'tap', .6); return; }
-  if ((el = t.closest('[data-eigenmood]'))) { selectEigenMood(el.dataset.eigenmood); Snd.sfx('tap', .6); return; }
+  if ((el = t.closest('[data-eigentbl]'))) { const list = TABLES.filter(x => moodOk(x[0])), i = Math.max(0, list.findIndex(x => x[0] === deckById('eigen').mood)); selectEigenMood(list[(i + +el.dataset.eigentbl + list.length) % list.length][0]); Snd.sfx('deal'); buzz(6); return; }
   if ((el = t.closest('[data-kf]'))) { UI.kfilter = el.dataset.kf; renderCards(); const sc = $('#scr-cards .content'); sc.scrollTop = Math.min(sc.scrollTop, $('#deck-panel').offsetHeight + 6); return; }
   if ((el = t.closest('[data-q]'))) {
     const Q = UI.q, v = el.dataset.q;
@@ -3247,10 +3272,10 @@ function renderSuDecks() {
   const arr = (k, lbl) => `<button type="button" class="sd-arr" data-sddeck="${k}"${many ? '' : ' disabled'} aria-label="${lbl}"><svg viewBox="0 0 24 24"><path d="${k < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg></button>`;
   const own = !!DECK.custom[DECK.deck];
   const vt = (k, l, tip, off) => `<button type="button" class="sd-var${DECK.variant === k ? ' on' : ''}${off ? ' off' : ''}" ${off ? 'data-sdown aria-disabled="true"' : `data-variant="${k}"`} data-tip="${esc(tip)}">${l}</button>`;
-  patch(box, `<div class="sd-one">${arr(-1, 'Voriges Deck')}<div class="sd-card"><img src="${ART[d.icon]}" alt="" draggable="false"><span><b>${esc(d.name)}</b><small>${esc(d.desc.split(':')[0].replace(/\. .*/, '.'))}</small>` +
+  patch(box, `<div class="sd-one">${arr(-1, 'Voriges Deck')}<div class="sd-card">${d.own ? `<span class="sd-fan">${deckTileImg(d)}</span>` : `<img src="${ART[d.icon]}" alt="" draggable="false">`}<span><b>${esc(d.name)}</b><small>${esc(d.desc.split(':')[0].replace(/\. .*/, '.'))}</small>` +
     (many ? `<i class="sd-dots">${list.map(x => `<em class="${x === d ? 'on' : ''}"></em>`).join('')}</i>` : '') + `</span></div>${arr(1, 'Nächstes Deck')}</div>` +
-    `<div class="sd-vars5">` + VARIANTS.map(([k, l, tip]) => vt(k, l, tip)).join('') +
-    vt('eigenes', 'Eigenes', own ? 'Deine eigene Zusammenstellung für dieses Deck.' : 'Unter „Karten und Deck“ kannst du dir ein eigenes Deck bauen. Dann wählst du es hier aus.', !own) + `</div>`);
+    (d.own ? '' : `<div class="sd-vars5">` + VARIANTS.map(([k, l, tip]) => vt(k, l, tip)).join('') +
+    vt('eigenes', 'Angepasst', own ? 'Deine angepasste Mischung für dieses Deck.' : 'Unter „Karten und Deck“ kannst du die Mischung anpassen. Dann wählst du sie hier aus.', !own) + `</div>`));
   setupPrep(); suTableSync();
 }
 // Tisch im PC-Aufbau: Bild, Name und Türrücken passend zur Optik
@@ -3384,7 +3409,7 @@ function premiumHTML() {
     `<div class="pr-list"><span class="pr-lbl">Welten</span>${offer(OFFERS[2], {best: true})}${offer(OFFERS[0])}${offer(OFFERS[1])}` +
     `<span class="pr-lbl">Extras</span>` +
     soon(g('<path d="M4 4l16 16 M9.5 5H19v9.5 M5 9v10h10" />'), 'Komfort', 'Werbefrei', 'Spielen ohne Werbung, einmal kaufen, für immer') +
-    soon(g('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z" />'), 'Unterstützer', 'Gönnerpaket', 'Exklusiver Rahmen, Titel und Hintergrund als Dankeschön') +
+    `<button type="button" class="pr-item${ownsExtra('goenner') ? ' owned' : ''}" data-goenner><span class="pr-pic ic">${g('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z" />')}</span><span class="pr-t"><small>Unterstützer</small><b>Gönnerpaket</b><em>Eigenes Deck aus allen Karten, Tisch und Musik frei wählbar</em></span><span class="pr-price">${ownsExtra('goenner') ? 'Gekauft' : esc(extraPrice('goenner'))}</span></button>` +
     `</div><footer class="pr-foot"><span>${g('<rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />')}Sichere Bezahlung über Google Play</span><span>Käufe gelten für dein Konto auf allen Geräten</span></footer></section>`;
 }
 
@@ -3440,7 +3465,8 @@ function premiumPCHTML() {
   return `<div class="ps-page"><header class="ps-top"><div><h2>Shop</h2><p>Unterstütze Plundo und hol dir neue Abenteuer.</p></div>` +
     `<span class="ps-secure">${g(ICO.lock)}Sichere Bezahlung über Google Play</span></header>${hero}` +
     `<div class="ps-grid"><section><h3 class="ps-lbl">Einzelne Welten</h3><div class="ps-row">${OFFERS.filter(o => o.worlds.length === 1).map(world).join('')}</div></section>` +
-    `<section><h3 class="ps-lbl">Extras</h3><div class="ps-row">${soon(ICO.noads, 'Komfort', 'Werbefrei', 'Spielen ohne Werbung. Einmal kaufen, für immer.')}${soon(ICO.star, 'Unterstützer', 'Gönnerpaket', 'Exklusiver Rahmen, Titel und Hintergrund als Dankeschön.')}</div></section></div>` +
+    `<section><h3 class="ps-lbl">Extras</h3><div class="ps-row">${soon(ICO.noads, 'Komfort', 'Werbefrei', 'Spielen ohne Werbung. Einmal kaufen, für immer.')}<article class="ps-card${ownsExtra('goenner') ? ' is-owned' : ''}"><div class="ps-art ic gp"><span class="gp-fan">${OWN_FAN.map((n, i) => `<img src="${ART[n]}" alt="" style="--i:${i - 1}">`).join('')}</span><span class="ps-chip">Unterstützer</span></div>` +
+      `<div class="ps-cbody"><h4>Gönnerpaket</h4><p>Dein eigenes Deck aus allen Karten, Tisch und Musik frei wählbar. Online spielen deine Freunde es mit.</p>${ownsExtra('goenner') ? `<span class="ps-btn owned">${g(ICO.check)}Gekauft</span>` : `<button type="button" class="ps-btn buy" data-goenner>${esc(extraPrice('goenner'))}</button>`}</div></article></div></section></div>` +
     `<footer class="ps-trust"><span>${g(ICO.lock)}<b>Sichere Bezahlung</b>Abgewickelt über Google Play</span>` +
     `<span>${g(ICO.devices)}<b>Auf allen Geräten</b>Käufe gelten für dein Konto</span>` +
     `<span>${g(ICO.fair)}<b>Kein Zufall für Echtgeld</b>Du bekommst genau, was du kaufst</span></footer></div>`;

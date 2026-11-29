@@ -5,11 +5,12 @@
    Ohne Bestätigung erstattet Google einen Kauf nach drei Tagen zurück; darum prüft die App beim Start
    auch alle vorhandenen Käufe noch einmal (Wiederherstellen, falls etwas unterwegs abgebrochen ist).
    Im Browser gibt es keine Käufe; wer angemeldet ist, bekommt gekaufte Welten über den Cloud-Spielstand. */
-const PLAY_SKU = {w4: 'welt_4', w5: 'welt_5', w45: 'welt_4_5'};   // Produkt-IDs in der Play Console
+const PLAY_SKU = {w4: 'welt_4', w5: 'welt_5', w45: 'welt_4_5', goenner: 'goennerpaket'};   // Produkt-IDs in der Play Console
 const BILL_URL = '';   // Adresse des Prüf-Servers, z. B. https://plundo-kauf.<konto>.workers.dev (nach dem Einrichten eintragen)
 const BILL = {svc: null, ready: false, prices: {}, busy: false};
 const offerOfSku = sku => Object.keys(PLAY_SKU).find(k => PLAY_SKU[k] === sku);
 const offerPrice = o => BILL.prices[PLAY_SKU[o.id]] || o.price;
+const extraPrice = id => BILL.prices[PLAY_SKU[id]] || EXTRAS[id].price;
 function billFmt(p) { try { return new Intl.NumberFormat('de-DE', {style: 'currency', currency: p.currency}).format(+p.value); } catch (e) { return `${p.value} ${p.currency}`; } }
 
 async function billInit() {
@@ -38,6 +39,7 @@ function billRevoke(skus) {
   const worldsOf = sku => (OFFERS.find(x => x.id === offerOfSku(sku)) || {worlds: []}).worlds;
   const keep = new Set(Object.keys(PURCHASE.tokens || {}).flatMap(worldsOf));
   skus.flatMap(worldsOf).forEach(w => { if (!keep.has(w)) delete PURCHASE.worlds[w]; });
+  skus.forEach(sku => { const id = offerOfSku(sku); if (EXTRAS[id] && PURCHASE.extras) delete PURCHASE.extras[id]; });
   savePurchase();
 }
 async function billBuy(offerId) {

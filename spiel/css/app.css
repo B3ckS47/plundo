@@ -3959,5 +3959,15 @@ html.pcnav .toast{top:calc(var(--sat) + 100px)}
 .dt-fan{position:absolute;inset:0;display:block;background:radial-gradient(circle at 50% 60%,#5a3a1c,#24140a)}
 .dt-fan img{position:absolute!important;left:50%;top:54%;width:46%!important;height:auto!important;aspect-ratio:1;object-fit:cover;border-radius:6px;border:2px solid #f3e2bf;box-shadow:0 3px 6px rgba(0,0,0,.5);transform:translate(-50%,-50%) translateX(calc(var(--i) * 52%)) rotate(calc(var(--i) * 14deg)) translateY(calc(var(--i) * var(--i) * 6%))}
 .dt-fan img:nth-child(2){z-index:2;width:52%!important}
-.dk-var.tbl{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dk-tbl{margin:2px 0 4px}
+.dk-tbl .st-prev{height:96px}
+.st-prev.tb-urwald .back.door{background-image:url(../art/ruecken-tuer-urwald.webp)}
+.dtile .dt-pay{display:block;margin-top:-2px;font:800 11px var(--body);color:#9e2a22;letter-spacing:.02em}
+.gp-fan{position:relative;display:block;height:120px;margin:4px 0 10px;border-radius:12px;background:radial-gradient(circle at 50% 60%,#5a3a1c,#24140a);overflow:hidden}
+.gp-fan img{position:absolute;left:50%;top:55%;width:86px;aspect-ratio:1;object-fit:cover;border-radius:8px;border:2px solid #f3e2bf;box-shadow:0 4px 8px rgba(0,0,0,.5);transform:translate(-50%,-50%) translateX(calc(var(--i) * 70px)) rotate(calc(var(--i) * 12deg)) translateY(calc(var(--i) * var(--i) * 8px))}
+.gp-fan img:nth-child(2){z-index:2;width:96px}
+.ps-art.gp .gp-fan{position:absolute;inset:0;height:auto;margin:0;border-radius:0}
+.sd-fan{position:relative;flex:none;width:58px;height:58px;border-radius:9px;overflow:hidden;border:2px solid rgba(90,42,20,.35)}
+.sd-fan .dt-fan img{border-width:1px!important;border-radius:3px}
 
+.dt-img > i{z-index:3}

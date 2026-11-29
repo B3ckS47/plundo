@@ -580,7 +580,11 @@ const OFFERS = [
   {id: 'w5', worlds: ['w5'], n: 'Welt 5', price: '2,49 €'},
   {id: 'w45', worlds: ['w4', 'w5'], n: 'Welt 4 und 5', price: '3,99 €'}
 ];
-function unlockOffer(id) { const o = OFFERS.find(x => x.id === id); if (!o) return false; o.worlds.forEach(w => { PURCHASE.worlds[w] = true; }); savePurchase(); return true; }
+// Extras ohne Welt (Gönnerpaket): eigener Eintrag im Kaufspeicher, PURCHASE.extras[id]
+const EXTRAS = {goenner: {n: 'Gönnerpaket', price: '2,99 €'}};
+const ownsExtra = id => !!(PURCHASE.extras && PURCHASE.extras[id]);
+function unlockExtra(id) { if (!EXTRAS[id]) return false; PURCHASE.extras = PURCHASE.extras || {}; PURCHASE.extras[id] = true; savePurchase(); return true; }
+function unlockOffer(id) { if (EXTRAS[id]) return unlockExtra(id); const o = OFFERS.find(x => x.id === id); if (!o) return false; o.worlds.forEach(w => { PURCHASE.worlds[w] = true; }); savePurchase(); return true; }
 const allStations = () => WORLDS.flatMap(w => w.stations.map(st => Object.assign(st, {world: w.id})));
 function stationById(id) { return allStations().find(st => st.id === id); }
 function worldById(id) { return WORLDS.find(w => w.id === id); }
@@ -677,7 +681,7 @@ function skipTo(st) {
 }
 // Testphase: alle Welten kaufen, jede Station mit allen Sternen abschließen und alle Optik freischalten
 function unlockAll() {
-  OFFERS.forEach(o => o.worlds.forEach(w => { PURCHASE.worlds[w] = true; })); savePurchase();
+  OFFERS.forEach(o => o.worlds.forEach(w => { PURCHASE.worlds[w] = true; })); Object.keys(EXTRAS).forEach(k => { PURCHASE.extras = PURCHASE.extras || {}; PURCHASE.extras[k] = true; }); savePurchase();
   allStations().forEach(st => skipStation(st));
   WORLDS.forEach(w => { STORY.worlds[w.id] = true; STORY.intro[w.id] = true; STORY.intro['kauf-' + w.id] = true; });
   Object.entries(COSMETICS).forEach(([k, list]) => Object.keys(list).forEach(key => grant(k + ':' + key)));

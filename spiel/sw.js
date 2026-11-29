@@ -1,23 +1,23 @@
 /* Service Worker: macht die App offline spielbar. Wird von build_mobile.py erzeugt. */
-const CACHE = 'loota-f5bf65b317';
+const CACHE = 'loota-2dd58de8d6';
 // Pfad -> Prüfsumme. CORE wird beim Installieren geladen, LATER erst bei Bedarf bzw. im Hintergrund.
 const CORE = {
 "./": "0c775be692",
 "index.html": "0c775be692",
 "manifest.webmanifest": "250d872d85",
-"css/app.css": "874f6054d7",
+"css/app.css": "f81a555605",
 "css/legal.css": "d5870f2b37",
 "js/audio.js": "1521fcdaea",
-"js/billing.js": "cfcc764e47",
+"js/billing.js": "3f43d3987e",
 "js/cards.js": "6ad93a5cd5",
 "js/cloud.js": "cbdd53c0a5",
 "js/community.js": "94db0447f4",
 "js/engine.js": "e72c46ff42",
 "js/fb-sdk.js": "e586aa8764",
 "js/online.js": "6a24158ba6",
-"js/story.js": "3f67b90a62",
+"js/story.js": "0b2b0a4f39",
 "js/tisch-server.js": "b0853ff1b7",
-"js/ui.js": "a69d18047a",
+"js/ui.js": "ab7a6c47d8",
 "fonts/alegreya-sans-latin-400-normal.woff2": "123cd4a1e1",
 "fonts/alegreya-sans-latin-500-normal.woff2": "005c64e2da",
 "fonts/alegreya-sans-latin-700-normal.woff2": "403b09118b",
